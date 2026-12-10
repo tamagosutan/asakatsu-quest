@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>朝活クエスト</title>
+<link rel="icon" type="image/png" href="icon-64.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1026">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="朝活クエスト">
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root {
+    --bg1: #0b1026; --bg2: #1d1747; --card: rgba(255,255,255,0.07); --line: rgba(255,255,255,0.12);
+    --text: #f4f1ff; --sub: #b9b3d9; --sun: #ffb347; --sun2: #ff6f61; --ok: #4ade80; --ng: #f87171; --wait: #8b87a8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 60%, #3a1d4a 100%);
+    background-attachment: fixed; min-height: 100vh;
+  }
+  .loading { text-align: center; padding: 60px 0; color: var(--sub); }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 18px 14px 100px; }
+  /* 下のメニュー（タブ）。選んだ画面だけを出す */
+  .tab { display: none; }
+  .tab.on { display: block; }   /* 切り替えの動き（ふわっと出す）は付けない：動きが止まると中身が見えなくなるため */
+  .bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; justify-content: center;
+    background: rgba(14,12,34,0.94); border-top: 1px solid rgba(255,255,255,0.1);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); padding-bottom: env(safe-area-inset-bottom); }
+  .bnav .in { display: flex; width: 100%; max-width: 520px; }
+  .bnav button { flex: 1; border: none; background: none; color: rgba(255,255,255,0.55); font-family: inherit; cursor: pointer;
+    padding: 8px 0 9px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 700; }
+  .bnav button .ic { font-size: 22px; line-height: 1.1; filter: grayscale(0.6); opacity: 0.75; }
+  .bnav button.on { color: #ffd34d; }
+  .bnav button.on .ic { filter: none; opacity: 1; transform: scale(1.12); }
+  header { text-align: center; padding: 10px 0 6px; position: relative; }
+  .story-btn { padding: 5px 11px; border-radius: 99px; border: 1px solid rgba(255,211,77,0.55);
+    background: rgba(255,211,77,0.12); color: #ffd34d; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  header.has-btns { padding-top: 34px; }   /* 右上のボタンとタイトルが重ならないよう、ボタンの段を空ける（幅の広いスマホでも） */
+  .logo { font-size: 30px; font-weight: 800; letter-spacing: 0.04em; }
+  .logo .hero { width: 44px; height: 44px; border-radius: 12px; border: 2px solid #f2c45a; vertical-align: -10px; margin-right: 4px;
+                box-shadow: 0 0 14px rgba(255, 180, 70, .55); object-fit: cover; }
+  .logo .tx {
+    background: linear-gradient(90deg, var(--sun), var(--sun2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { color: var(--sub); font-size: 13px; margin-top: 4px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-top: 14px; }
+  .card h2 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .card h2 small { color: var(--sub); font-weight: 400; font-size: 12px; margin-left: auto; }
+  .bar { height: 16px; border-radius: 99px; background: rgba(255,255,255,0.1); overflow: hidden; }
+  .bar > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--sun), var(--sun2)); }
+  .bar.xp { height: 9px; }
+  .bar.xp > i { background: linear-gradient(90deg, #7dd3fc, #a78bfa); }
+  .big { font-size: 34px; font-weight: 800; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .muted { color: var(--sub); font-size: 13px; }
+  .pill { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 12px; background: rgba(255,255,255,0.1); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .stat { background: rgba(255,255,255,0.05); border-radius: 12px; padding: 8px; text-align: center; }
+  .stat b { display: block; font-size: 20px; }
+  .stat span { font-size: 11px; color: var(--sub); }
+  .reward { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(255,179,71,0.12); border: 1px dashed rgba(255,179,71,0.5); font-size: 13px; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 14px; }
+  .day { aspect-ratio: 1; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 12px;
+    background: rgba(255,255,255,0.06); color: var(--sub); position: relative; }
+  .day.all { background: linear-gradient(135deg, var(--sun), var(--sun2)); color: #2a0f00; font-weight: 800; }
+  .day.part { background: rgba(255,179,71,0.18); color: var(--text); }
+  .day.now { outline: 2px solid #a78bfa; }
+  .day.future { opacity: 0.35; }
+  .tonight { display: grid; grid-template-columns: 1fr auto auto; gap: 8px 14px; align-items: center; font-size: 14px; }
+  .tonight .h { color: var(--sub); font-size: 12px; text-align: center; }
+  .st { text-align: center; font-size: 18px; min-width: 40px; }
+  .rank { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+  .rank:last-child { border-bottom: none; }
+  .medal { font-size: 26px; width: 34px; text-align: center; }
+  .rank .nm { font-weight: 700; font-size: 16px; }
+  .rank .pt { margin-left: auto; text-align: right; }
+  .rank .pt b { font-size: 22px; }
+  .player { margin-top: 14px; }
+  .player .top { display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 800; background: linear-gradient(135deg, #7dd3fc, #a78bfa); color: #14102e; }
+  .lv { font-size: 12px; color: #c4b5fd; }
+  .fire { margin-left: auto; text-align: right; }
+  .fire b { font-size: 22px; }
+  .badges { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 12px; }
+  .badge { text-align: center; padding: 6px 2px; border-radius: 10px; background: rgba(255,255,255,0.05); font-size: 10px; color: var(--sub); line-height: 1.3; }
+  .badge .ic { font-size: 22px; display: block; }
+  .badge.got { background: rgba(255,179,71,0.14); color: var(--text); }
+  .badge.lock .ic { filter: grayscale(1); opacity: 0.35; }
+  .wallet { display: flex; justify-content: space-between; margin-top: 10px; font-size: 13px; }
+  .prize { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .prize:last-child { border-bottom: none; }
+  .prize .cost { margin-left: auto; font-weight: 800; color: var(--sun); white-space: nowrap; }
+  .can { margin-top: 3px; }
+  .can .pill { margin-right: 4px; background: rgba(74,222,128,0.18); color: #bbf7d0; }
+  details { margin-top: 14px; }
+  summary { cursor: pointer; color: var(--sub); font-size: 13px; }
+  .rules { font-size: 13px; color: var(--sub); line-height: 1.8; }
+  .ok { color: var(--ok); } .ng { color: var(--ng); } .wait { color: var(--wait); }
+  .err { padding: 30px 10px; text-align: center; color: var(--sub); }
+  .news { margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .news:last-of-type { border-bottom: none; }
+  .news summary { color: var(--text); font-size: 14px; line-height: 1.55; list-style: none; display: flex; gap: 8px; }
+  .news summary::-webkit-details-marker { display: none; }
+  .news .no { color: var(--sun); font-weight: 800; min-width: 1.2em; }
+  .news .why { margin: 8px 0 0 1.8em; font-size: 13px; color: var(--sub); line-height: 1.7; }
+  .news .why a { color: #a5d8ff; word-break: break-all; }
+  .chip { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 99px; font-size: 11px; vertical-align: 1px; white-space: nowrap; }
+  .chip.fix { background: rgba(74,222,128,0.18); color: #bbf7d0; }
+  .chip.soft { background: rgba(255,179,71,0.18); color: #ffe0b0; }
+  .chip.report { background: rgba(255,255,255,0.12); color: var(--sub); }
+  /* 冒険モード */
+  .adv h2 { flex-wrap: wrap; }
+  .enc { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .enc:last-of-type { border-bottom: none; }
+  .avatar.sm { width: 36px; height: 36px; border-radius: 11px; font-size: 16px; flex: none; }
+  .enc-body { flex: 1; min-width: 0; }
+  .enc-body .nm { font-weight: 700; }
+  .mons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  .mon { flex: 1 1 100px; background: rgba(255,255,255,0.05); border-radius: 14px; padding: 10px; text-align: center; }
+  .mon .ic { font-size: 40px; line-height: 1.2; display: block; }
+  .mon .mn { font-weight: 700; margin-top: 4px; }
+  .mon .ds { font-size: 11px; color: var(--sub); margin-top: 3px; line-height: 1.5; }
+  .mon.rare { background: linear-gradient(135deg, rgba(255,215,0,0.18), rgba(167,139,250,0.18)); border: 1px solid rgba(255,215,0,0.45); }
+  .sil { filter: brightness(0) invert(1); opacity: 0.55; text-shadow: none; }
+  .sil.glow { filter: brightness(0) invert(1) drop-shadow(0 0 8px #ffd34d); opacity: 0.8; }
+  .stars { font-size: 11px; color: var(--sub); margin-top: 4px; }
+  .stars.r { color: #ffd34d; font-weight: 700; }
+  .new { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 99px; font-size: 10px; font-weight: 800; background: #ff6f61; color: #fff; vertical-align: 2px; }
+  .hint { font-size: 12px; color: #c4b5fd; margin-top: 8px; }
+  .event { margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: rgba(255,179,71,0.14); font-size: 13px; }
+  .map { position: relative; margin: 6px 0 4px; padding-left: 4px; }
+  .map::before { content: ''; position: absolute; left: 24px; top: 20px; bottom: 20px; border-left: 2px dashed rgba(255,255,255,0.2); }
+  .stop { position: relative; display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+  .node { width: 42px; height: 42px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-size: 21px;
+    background: #2a2456; border: 2px solid rgba(255,255,255,0.18); z-index: 1; }
+  .stop.fog .node { background: #1a1638; color: var(--wait); font-size: 16px; font-weight: 800; }
+  .stop.fog .tn { color: var(--wait); letter-spacing: 0.1em; }
+  .stop.here .node { border-color: var(--sun); box-shadow: 0 0 12px rgba(255,179,71,0.55); }
+  .tn { font-weight: 700; font-size: 14px; }
+  .who { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; background: linear-gradient(135deg, #7dd3fc, #a78bfa); color: #14102e; }
+  .quest { padding: 12px 0; border-top: 1px solid var(--line); }
+  .shards { margin-left: auto; letter-spacing: 1px; font-size: 13px; white-space: nowrap; }
+  .shards .on { color: #ffd34d; } .shards .off { color: rgba(255,255,255,0.22); }
+  .dexgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; }
+  .dx { display: flex; gap: 8px; align-items: center; padding: 7px 8px; border-radius: 10px; background: rgba(255,255,255,0.05); font-size: 12px; }
+  .dx .ic { font-size: 24px; flex: none; }
+  .dx.rare { border: 1px solid rgba(255,215,0,0.35); }
+  .dx .ds { color: var(--sub); font-size: 10px; line-height: 1.4; }
+  .region { margin-top: 12px; font-size: 13px; font-weight: 700; color: #c4b5fd; }
+  /* プロローグ（最初に流れる物語） */
+  .pro { position: fixed; inset: 0; z-index: 1000; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    background: #05060f; transition: background 1.6s ease; display: flex; flex-direction: column; justify-content: center; }
+  .pro.m-sun   { background: radial-gradient(circle at 50% 38%, #ffcf6b 0%, #ff8a4c 22%, #6a2c5a 55%, #120c2a 100%); }
+  .pro.m-break { background: radial-gradient(circle at 50% 38%, #7a2e3a 0%, #2a1236 45%, #07060f 100%); }
+  .pro.m-night { background: radial-gradient(circle at 50% 120%, #141238 0%, #05060f 70%); }
+  .pro.m-hope  { background: radial-gradient(circle at 50% 135%, #5b3a7a 0%, #1a1440 40%, #05060f 80%); }
+  .pro.m-dawn  { background: radial-gradient(circle at 50% 125%, #ffb347 0%, #ff6f61 18%, #5b2a6e 45%, #0b0a24 85%); }
+  .pro .stars i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: 0; transition: opacity 2s ease; }
+  .pro.m-night .stars i, .pro.m-hope .stars i, .pro.m-break .stars i { opacity: var(--o); animation: tw 3s ease-in-out infinite; animation-delay: var(--d); }
+  .pro.m-dawn .stars i { opacity: calc(var(--o) * 0.4); }
+  @keyframes tw { 50% { opacity: 0.15; } }
+  .pro .sun { position: absolute; left: 50%; top: 38%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%;
+    background: radial-gradient(circle, #fff6d6 0%, #ffd34d 45%, #ff9a3c 100%); box-shadow: 0 0 80px 30px rgba(255,190,80,0.55);
+    transition: transform 1.2s ease, opacity 1.2s ease; opacity: 0; transform: scale(0.6); }
+  .pro.m-sun .sun { opacity: 1; transform: scale(1); }
+  .pro.m-break .sun { opacity: 0; transform: scale(1.4); animation: shake 0.5s linear 2; }
+  @keyframes shake { 25% { margin-left: -66px; } 75% { margin-left: -54px; } }
+  .pro .shard { position: absolute; left: 50%; top: 38%; font-size: 22px; color: #ffd34d; text-shadow: 0 0 12px #ffb347; opacity: 0; transform: translate(-50%, -50%); }
+  .pro.fly .shard { animation: fly 2.2s cubic-bezier(.2,.7,.3,1) forwards; }
+  @keyframes fly { 0% { opacity: 1; transform: translate(-50%, -50%) scale(1.3); }
+                   70% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(0.5) rotate(200deg); } }
+  .pro .story { position: relative; z-index: 2; padding: 0 20px; text-align: center; }
+  @media (max-width: 360px) { .pro .ln { font-size: 17px; } .pro .ln.big { font-size: 25px; } }
+  .pro .ln { display: block; white-space: nowrap; color: #f4f1ff; font-size: 19px; line-height: 1.9; font-weight: 700; letter-spacing: 0.04em;
+    opacity: 0; transform: translateY(12px); animation: up 0.9s ease forwards; text-shadow: 0 2px 12px rgba(0,0,0,0.6); }
+  .pro .ln.big { font-size: 27px; line-height: 1.6; background: linear-gradient(90deg, #ffd34d, #ff6f61); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+  .pro .ln.sm { font-size: 15px; font-weight: 400; color: #d9d3f5; }
+  .pro .ln .k { color: #ffd34d; }
+  @keyframes up { to { opacity: 1; transform: none; } }
+  .pro .names { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 14px 0 6px; }
+  .pro .names span { padding: 6px 16px; border-radius: 99px; font-weight: 800; font-size: 18px; color: #2a0f00;
+    background: linear-gradient(135deg, #ffd34d, #ff8a4c); box-shadow: 0 0 18px rgba(255,180,80,0.6);
+    opacity: 0; transform: scale(0.6); animation: pop 0.6s cubic-bezier(.3,1.6,.5,1) forwards; }
+  @keyframes pop { to { opacity: 1; transform: none; } }
+  .pro .go { margin-top: 26px; padding: 14px 34px; border: none; border-radius: 99px; font-size: 18px; font-weight: 800; cursor: pointer;
+    color: #2a0f00; background: linear-gradient(90deg, #ffd34d, #ff6f61); box-shadow: 0 6px 24px rgba(255,111,97,0.5);
+    opacity: 0; animation: up 0.8s ease forwards; font-family: inherit; }
+  .pro .skip { position: absolute; top: 14px; right: 16px; z-index: 3; color: rgba(255,255,255,0.65); font-size: 13px; background: none; border: none; cursor: pointer; font-family: inherit; }
+  .pro .dots { position: absolute; bottom: 26px; left: 0; right: 0; z-index: 3; display: flex; justify-content: center; gap: 7px; }
+  .pro .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.25); }
+  .pro .dots i.on { background: #ffd34d; }
+  .pro .tap { position: absolute; bottom: 48px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,0.45); font-size: 12px; z-index: 3; animation: blink 2s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: 0.2; } }
+  /* チュートリアル（遊び方） */
+  .tut { position: fixed; inset: 0; z-index: 1001; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 56px 18px 96px; background: radial-gradient(circle at 50% 0%, #3a2a6e 0%, #171433 55%, #0b0a1f 100%); }
+  .tut .skip { position: absolute; top: 14px; right: 16px; color: rgba(255,255,255,0.65); font-size: 13px; background: none; border: none; cursor: pointer; font-family: inherit; }
+  .tut .step { position: absolute; top: 16px; left: 18px; color: #ffd34d; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; }
+  .tut .tcard { width: 100%; max-width: 380px; max-height: 100%; overflow-y: auto; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 22px; padding: 22px 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.4); animation: tin 0.45s ease; }
+  @keyframes tin { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+  .tut .ti { font-size: 46px; text-align: center; line-height: 1.1; }
+  .tut h3 { margin: 8px 0 12px; text-align: center; font-size: 21px; color: #ffd34d; }
+  .tut .tb { color: #ece8ff; font-size: 15px; line-height: 1.75; }
+  .tut .tb b { color: #fff; }
+  .tut .tb .ok { color: #ff8a80; font-weight: 800; }
+  .tut .tip { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(255,211,77,0.1); border: 1px solid rgba(255,211,77,0.3);
+    color: #ffe9a8; font-size: 13px; line-height: 1.6; }
+  .tut .chat { margin: 10px 0 4px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .tut .bub { max-width: 85%; padding: 8px 12px; border-radius: 16px 16px 4px 16px; background: #06c755; color: #fff; font-size: 14px; line-height: 1.5; white-space: pre-line; }
+  .tut .bub small { display: block; text-align: right; font-size: 10px; opacity: 0.8; }
+  .tut .pts { display: flex; gap: 8px; justify-content: center; margin: 10px 0; flex-wrap: wrap; }
+  .tut .pts span { padding: 6px 12px; border-radius: 12px; background: rgba(255,255,255,0.08); font-size: 14px; font-weight: 700; }
+  .tut .pts span em { font-style: normal; color: #ffd34d; }
+  .tut .nav { position: absolute; bottom: 24px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .tut .dots { display: flex; gap: 7px; }
+  .tut .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.25); }
+  .tut .dots i.on { background: #ffd34d; }
+  .tut .next { padding: 12px 40px; border: none; border-radius: 99px; font-size: 16px; font-weight: 800; cursor: pointer; font-family: inherit;
+    color: #2a0f00; background: linear-gradient(90deg, #ffd34d, #ff8a4c); box-shadow: 0 6px 20px rgba(255,138,76,0.4); }
+  .hd-btns { position: absolute; top: 0; right: 0; display: flex; gap: 6px; }
+  .replay { display: inline-block; margin-top: 8px; padding: 0; border: none; background: none; color: #c4b5fd; font-size: 13px; cursor: pointer; text-decoration: underline; font-family: inherit; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+// タイトル横の勇者アイコン（アイコン案/勇者_元.webp を切り抜いた132px。差し替えは アイコン案/ の手順で）
+var HERO_ICON = 'data:image/jpeg;base64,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';
+var DATA = null;
+// GitHub Pages 版だけ、ここに Apps Script の「データの口」のURLが入る（Apps Script 版はデータが最初から上に入っている）
+var DATA_URL = "https://script.google.com/macros/s/AKfycbz1lFdEssRSVLXFcswC-c6uvlMpV6jVRlUfTlGVVjxZKBKA6dBz2shRnyM0hyBvnl8WNg/exec";
+
+function esc(s) {
+  return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function md(s) { var p = s.split('-'); return (+p[1]) + '/' + (+p[2]); }
+function pct(a, b) { return b > 0 ? Math.min(100, Math.round(a / b * 100)) : 0; }
+function mark(s) {
+  if (s === 'ok') return '<span class="ok">⭕</span>';
+  if (s === 'ng') return '<span class="ng">✕</span>';
+  return '<span class="wait">…</span>';
+}
+
+// ===== 冒険モード =====
+function nextDay(s) {
+  var p = s.split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]) + 86400000);
+  return d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate();
+}
+function monCard(m, mode) {
+  // mode: 'shadow'（夜の影）/ 'gone'（逃した影）/ 'met'（出会った）
+  if (mode !== 'met') {
+    return '<div class="mon"><span class="ic sil' + (m.rare ? ' glow' : '') + '">' + esc(m.icon) + '</span>' +
+           '<div class="mn muted">？？？</div><div class="stars' + (m.rare ? ' r' : '') + '">' + (m.rare ? '★★★ 光る影' : '★') + '</div></div>';
+  }
+  return '<div class="mon' + (m.rare ? ' rare' : '') + '"><span class="ic">' + esc(m.icon) + '</span>' +
+         '<div class="mn">' + esc(m.name) + (m.isNew ? '<span class="new">NEW</span>' : '') + '</div>' +
+         '<div class="stars' + (m.rare ? ' r' : '') + '">' + (m.rare ? '★★★ レア' : '★') + (m.isNew ? '' : ' ・ ' + m.count + '回目') + '</div>' +
+         (m.bonus ? '<div class="hint">全員達成の光に誘われて現れた！</div>' : '') +
+         '<div class="ds">' + esc(m.desc) + '</div></div>';
+}
+function renderAdventure(g) {
+  var h = [];
+  h.push('<div class="card adv"><h2>🗺️ アケボノ諸島 <small>起きた人だけが冒険できる</small></h2>');
+  h.push('<div class="muted">夜の王が太陽を8つのかけらに砕いた。町の守り人の試練をこえて、かけらを集めよう。</div>' +
+         '<button class="replay" data-act="prologue">📜 物語のはじまりをもう一度見る</button>');
+  // 出会い（夜は影、朝に正体）
+  g.players.forEach(function (p) {
+    var a = p.adv, t = a.tonight, town = (g.world[t.town] || {}).name || '';
+    var morning = md(nextDay(t.date));
+    h.push('<div class="enc"><div class="avatar sm">' + esc(p.name.charAt(0)) + '</div><div class="enc-body"><div class="nm">' + esc(p.name) + '</div>');
+    if (t.state === 'teaser') {
+      h.push('<div class="muted">' + morning + 'の朝、' + esc(town) + 'のあたりで何かの気配……</div><div class="mons">');
+      t.slots.forEach(function (s) { h.push(monCard(s, 'shadow')); });
+      h.push('</div>');
+      if (t.bedState === 'wait') h.push('<div class="hint">🌙 おやすみ⭕なら、もう1匹の気配が出る</div>');
+      if (t.special) h.push('<div class="event">✨ 元日の朝、空のむこうに特別な光の気配……</div>');
+      h.push('<div class="hint">☀️ 起床⭕で正体が分かる。寝坊すると逃げてしまう。全員が起床⭕の朝は、光に誘われてレアがもう1匹来ることも</div>');
+    } else if (t.state === 'met') {
+      h.push('<div class="muted">☀️ ' + morning + 'の朝の出会い</div><div class="mons">');
+      t.slots.forEach(function (s) { h.push(monCard(s, 'met')); });
+      if (t.hatsuhi) h.push(monCard({ icon: t.hatsuhi.icon, name: t.hatsuhi.name + '（まぼろし）', desc: t.hatsuhi.desc, rare: true, isNew: t.hatsuhi.isNew, count: 1 }, 'met'));
+      h.push('</div>');
+    } else {
+      h.push('<div class="muted">👣 ' + morning + 'の朝、足あとだけ残っていた……</div><div class="mons">');
+      t.slots.forEach(function (s) { h.push(monCard(s, 'gone')); });
+      h.push('</div>');
+      if (t.special) h.push('<div class="event">🌅 特別な光は、空へ帰っていった……（次は1年後）</div>');
+      h.push('<div class="hint">' + (a.seenCount ? '次の朝、また気配が来る。' : 'まだ最初の1匹に出会っていない。次の朝の起床⭕で、最初の出会いと最初のかけらが同時に手に入る。') + '</div>');
+    }
+    h.push('</div></div>');
+  });
+  // 地図
+  h.push('<h2 style="margin-top:16px">🧭 地図 <small>霧の先は、誰かが着くまで分からない</small></h2><div class="map">');
+  var fogLeft = 0, shownFog = false;
+  g.world.forEach(function (w) {
+    if (!w.open && shownFog) { fogLeft++; return; }   // 霧の町は1つだけ見せ、残りはまとめる
+    if (!w.open) shownFog = true;
+    var here = w.here.map(function (n) { return '<span class="who">' + esc(n) + '</span>'; }).join('');
+    h.push('<div class="stop ' + (w.open ? 'open' : 'fog') + (w.here.length ? ' here' : '') + '"><div class="node">' + (w.open ? esc(w.icon) : '？') + '</div>' +
+           '<div><div class="tn">' + (w.open ? esc(w.name) : '？？？') + here + '</div>' +
+           '<div class="muted" style="font-size:11px">Lv' + w.lv + 'で道が開く' + (w.open && w.guard ? ' ・ 守り人：' + esc(w.guard) : '') + '</div></div></div>');
+  });
+  if (fogLeft) h.push('<div class="stop fog"><div class="node">…</div><div><div class="tn">霧の向こうに、まだ' + fogLeft + 'つ</div>' +
+                      '<div class="muted" style="font-size:11px">最後には夜明けの塔があるらしい</div></div></div>');
+  h.push('</div>');
+  // 1人ずつの試練
+  g.players.forEach(function (p) {
+    var a = p.adv, c = a.cur;
+    var sh = a.shards.map(function (s) { return '<span class="' + (s.got ? 'on' : 'off') + '">◆</span>'; }).join('');
+    h.push('<div class="quest"><div class="row"><b>' + esc(p.name) + '</b><span class="muted">' + esc(c.icon) + ' ' + esc(c.name) + '</span>' +
+           '<span class="shards" title="陽のかけら">' + sh + ' ' + a.shardCount + '/8</span></div>');
+    if (!c.trial) {
+      h.push('<div class="muted" style="margin-top:6px">塔の扉は、3人のかけら8つがそろった朝に開く……（この先は準備中）</div>');
+    } else if (!c.passed) {
+      h.push('<div style="margin-top:6px;font-size:13px">守り人 ' + esc(c.guard) + ' の試練：<b>' + esc(c.trial) + '</b></div>' +
+             '<div class="row" style="margin-top:6px"><div class="bar xp" style="flex:1"><i style="width:' + pct(c.now, c.need) + '%"></i></div>' +
+             '<span class="muted">' + c.now + ' / ' + c.need + '</span></div>');
+    } else {
+      h.push('<div style="margin-top:6px;font-size:13px">✅ ' + esc(c.shard) + 'を手に入れた！ 次の町への道は <b>Lv' + c.nextLv + '</b> で開く（あと' + c.toNext + '点）</div>');
+    }
+    h.push('</div>');
+  });
+  h.push('</div>');
+  return h.join('');
+}
+function renderDex(g) {
+  var h = [];
+  h.push('<div class="card"><h2>📖 ヨアケモノ図鑑 <small>タップで開く</small></h2>');
+  g.players.forEach(function (p) {
+    var a = p.adv;
+    h.push('<details style="margin-top:8px"><summary><b style="color:var(--text)">' + esc(p.name) + '</b>　' + a.seenCount + ' / ' + a.dexTotal + ' 種</summary>');
+    var hidden = 0;
+    a.dex.forEach(function (r) {
+      if (!r.reached) { hidden++; return; }
+      h.push('<div class="region">' + esc(r.name) + '</div><div class="dexgrid">');
+      r.entries.forEach(function (e) {
+        h.push(e.count
+          ? '<div class="dx' + (e.rare ? ' rare' : '') + '"><span class="ic">' + esc(e.icon) + '</span><div><b>' + esc(e.name) + '</b>' + (e.rare ? ' <span class="stars r">★</span>' : '') +
+            '<span class="muted"> ×' + e.count + '</span><div class="ds">' + esc(e.desc) + '</div></div></div>'
+          : '<div class="dx' + (e.rare ? ' rare' : '') + '"><span class="ic sil' + (e.rare ? ' glow' : '') + '">' + esc(e.icon) + '</span><div class="muted">？？？' + (e.rare ? '<div class="ds">めったに出ない</div>' : '') + '</div></div>');
+      });
+      h.push('</div>');
+    });
+    if (hidden) h.push('<div class="region">霧の中の地域 ×' + hidden + '</div><div class="muted">たどり着くと、住んでいるヨアケモノの影が見えるようになる</div>');
+    h.push('<div class="region">まぼろし・伝説</div><div class="dexgrid">' +
+      (a.special
+        ? '<div class="dx rare"><span class="ic">' + esc(a.special.icon) + '</span><div><b>' + esc(a.special.name) + '</b><span class="muted"> ×' + a.special.count + '</span><div class="ds">' + esc(a.special.desc) + '</div></div></div>'
+        : '<div class="dx"><span class="ic">❔</span><div class="muted">？？？<div class="ds">1年に1度の朝だけ現れるらしい</div></div></div>') +
+      '<div class="dx"><span class="ic">❔</span><div class="muted">伝説 ？？？ ×3<div class="ds">3人の力がそろった朝に……</div></div></div></div>');
+    if (a.recent.length) {
+      h.push('<div class="region">最近の出会い</div><div class="rules">');
+      a.recent.forEach(function (e) { h.push(md(nextDay(e.date)) + 'の朝　' + esc(e.icon) + ' ' + esc(e.name) + (e.bonus ? '（全員達成の光）' : '') + '<br>'); });
+      h.push('</div>');
+    }
+    h.push('</details>');
+  });
+  h.push('</div>');
+  return h.join('');
+}
+
+var ADV_FAILED = false;   // 冒険の欄を描けなかったら true（開く画面を「今日」にする）
+function render(g) {
+  var h = [];
+  var opened = false;
+  function sec(id) { h.push((opened ? '</section>' : '') + '<section class="tab" data-tab="' + id + '">'); opened = true; }
+  var mon = +g.month.slice(5, 7);
+  h.push('<header' + (g.world ? ' class="has-btns"' : '') + '>' + (g.world ? '<div class="hd-btns"><button class="story-btn" data-act="tutorial">❓ 遊び方</button>' +
+                                '<button class="story-btn" data-act="prologue">📜 物語</button></div>' : '') + '<div class="logo"><img class="hero" src="' + HERO_ICON + '" alt=""> <span class="tx">朝活クエスト</span></div>' +
+         '<div class="sub">' + mon + '月のシーズン ・ ' + esc(g.now) + ' 時点</div></header>');
+
+  // 今夜の3人
+  sec('home');
+  h.push('<div class="card"><h2>🌙 ' + md(g.night) + 'の夜 <small>⭕達成 ✕未達成 …まだ</small></h2><div class="tonight">' +
+         '<div></div><div class="h">就寝</div><div class="h">起床</div>');
+  g.players.forEach(function (p) {
+    h.push('<div>' + esc(p.name) + '</div><div class="st">' + mark(p.tonight.bed) + '</div><div class="st">' + mark(p.tonight.wake) + '</div>');
+  });
+  h.push('</div></div>');
+
+  // 冒険（アケボノ諸島）と図鑑。ここで何か起きても、ほかの欄は出す
+  if (g.world && g.players.length && g.players[0].adv) {
+    var advHtml, dexHtml;
+    try { advHtml = renderAdventure(g); dexHtml = renderDex(g); }
+    catch (e) { ADV_FAILED = true; advHtml = dexHtml = '<div class="card muted">冒険の欄を表示できませんでした（' + esc(e.message) + '）</div>'; }
+    sec('adv'); h.push(advHtml);
+    sec('dex'); h.push(dexHtml);
+  }
+
+  sec('home');
+  // 今日のニュース（管理人が毎日読んでいる「今日の5本」と同じもの）
+  var nw = g.news || { items: [] };
+  if (nw.items && nw.items.length) {
+    var chipCls = { '確定': 'fix', '発表のみ': 'soft', '報道段階': 'report' };
+    h.push('<div class="card"><h2>📰 今日のニュース <small>' + esc(nw.label) + 'の回・タップで要点</small></h2>');
+    if (nw.stale) h.push('<div class="muted ng" style="margin-bottom:6px">⚠ 少し前の回です（自動更新が止まっているかも）</div>');
+    nw.items.forEach(function (it) {
+      h.push('<details class="news"><summary><span class="no">' + esc(it.no) + '</span><span>' + esc(it.head) +
+             (it.cert ? '<span class="chip ' + (chipCls[it.cert] || 'report') + '">' + esc(it.cert) + '</span>' : '') +
+             '</span></summary><div class="why">' + (it.why ? '<b>なぜ重要か</b>　' + esc(it.why) : '') +
+             (it.url ? '<br>→ <a href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">' + esc(it.src || '元の記事') + '</a>' : '') +
+             '</div></details>');
+    });
+    h.push('<div class="muted" style="margin-top:10px">朝7時・夜9時ごろに入れ替わります。芸能・炎上・噂は入れていません。確度：確定＝正式に決まった／発表のみ＝表明だけ／報道段階＝報道のみ</div></div>');
+  }
+
+  // チームの挑戦
+  var t = g.team;
+  h.push('<div class="card"><h2>🤝 チームの挑戦 <small>全員が起床⭕の日を集める</small></h2>');
+  if (t.target > 0) {
+    h.push('<div class="row"><div class="big">' + t.days + '<span class="muted"> / ' + t.target + '日</span></div>' +
+           '<div style="margin-left:auto" class="pill">' + (t.achieved ? '🎉 目標達成！' : 'あと ' + t.remaining + '日') + '</div></div>' +
+           '<div class="bar" style="margin-top:10px"><i style="width:' + pct(t.days, t.target) + '%"></i></div>');
+  } else {
+    h.push('<div class="row"><div class="big">' + t.days + '<span class="muted"> 日</span></div><div class="muted" style="margin-left:auto">目標はまだ未設定</div></div>');
+  }
+  h.push('<div class="stats"><div class="stat"><b>' + t.streak + '</b><span>チーム連続</span></div>' +
+         '<div class="stat"><b>' + t.nightsLeft + '</b><span>残りの夜</span></div>' +
+         '<div class="stat"><b>' + g.memberCount + '</b><span>メンバー</span></div></div>');
+  if (t.target > 0 && !t.achieved && t.remaining > t.nightsLeft) {
+    h.push('<div class="muted" style="margin-top:8px">※ 残りの夜より必要な日数が多いので、今月の目標には届きません</div>');
+  }
+  if (t.reward) h.push('<div class="reward">🎁 達成のご褒美：' + esc(t.reward) + '</div>');
+  // スタンプカード
+  var y = +g.month.slice(0, 4), first = new Date(y, mon - 1, 1).getDay();
+  h.push('<div class="cal">');
+  ['日', '月', '火', '水', '木', '金', '土'].forEach(function (w) { h.push('<div class="muted" style="text-align:center;font-size:11px">' + w + '</div>'); });
+  for (var i = 0; i < first; i++) h.push('<div></div>');
+  g.calendar.forEach(function (c) {
+    var cls = 'day ' + c.state + (c.all ? ' all' : (c.wakeCount > 0 ? ' part' : ''));
+    h.push('<div class="' + cls + '" title="起床⭕ ' + c.wakeCount + '人">' + (c.all ? '☀' : c.day) + '</div>');
+  });
+  h.push('</div><div class="muted" style="margin-top:8px">☀＝全員達成　オレンジ＝誰かが起床⭕　紫の枠＝今の夜</div></div>');
+
+  // ランキング
+  sec('stats');
+  var medals = ['🥇', '🥈', '🥉'];
+  h.push('<div class="card"><h2>🏆 ' + mon + '月のランキング <small>毎月リセット</small></h2>');
+  g.ranking.forEach(function (r) {
+    var m = r.rank ? (medals[r.rank - 1] || r.rank + '位') : '―';
+    h.push('<div class="rank"><div class="medal">' + m + '</div><div><div class="nm">' + esc(r.name) + '</div>' +
+           '<div class="muted">就寝⭕' + r.bed + ' ・ 起床⭕' + r.wake + ' ・ ボーナス' + r.bonus + '点</div></div>' +
+           '<div class="pt"><b>' + r.total + '</b><span class="muted"> 点</span></div></div>');
+  });
+  if (t.privilege) h.push('<div class="reward">👑 1位の特権：' + esc(t.privilege) + '</div>');
+  h.push('<div class="muted" style="margin-top:8px">同点なら起床⭕が多い人が上。それも同じなら同率。</div></div>');
+
+  // プレイヤー
+  h.push('<div class="card"><h2>🧑‍🚀 プレイヤー <small>通算（月をまたいで貯まる）</small></h2>');
+  g.players.forEach(function (p) {
+    var lv = p.lv;
+    h.push('<div class="player"><div class="top"><div class="avatar">' + esc(p.name.charAt(0)) + '</div>' +
+           '<div><div class="nm" style="font-weight:700">' + esc(p.name) + '</div>' +
+           '<div class="lv">Lv.' + lv.level + ' ' + esc(lv.title) + '</div></div>' +
+           '<div class="fire"><b>🔥' + p.streak + '</b><div class="muted">連続（最高 ' + p.best + '）</div></div></div>' +
+           '<div class="bar xp" style="margin-top:10px"><i style="width:' + pct(lv.into, lv.need) + '%"></i></div>' +
+           '<div class="wallet"><span class="muted">次のレベルまで ' + lv.toNext + '点</span>' +
+           '<span>💰 <b' + (p.balance < 0 ? ' class="ng"' : '') + '>' + p.balance + '</b> pt <span class="muted">（獲得' + p.total + '・交換' + p.spent + '）</span></span></div>' +
+           (p.balance < 0 ? '<div class="ng" style="font-size:12px;margin-top:4px">⚠ 交換しすぎ？「交換」シートの使ったポイントを確かめてね</div>' : '') +
+           '<div class="badges">');
+    p.badges.forEach(function (b) {
+      h.push('<div class="badge ' + (b.got ? 'got' : 'lock') + '" title="' + esc(b.how) + '"><span class="ic">' + b.icon + '</span>' +
+             esc(b.name) + (b.count > 1 ? '×' + b.count : '') + '</div>');
+    });
+    h.push('</div></div>');
+  });
+  h.push('<details><summary>バッジの取り方</summary><div class="rules">');
+  if (g.players.length) g.players[0].badges.forEach(function (b) { h.push(b.icon + ' ' + esc(b.name) + '：' + esc(b.how) + '<br>'); });
+  h.push('</div></details></div>');
+
+  // 景品ショップ
+  sec('prize');
+  h.push('<div class="card"><h2>🎁 景品ショップ <small>💰ポイントで交換</small></h2>');
+  if (!g.prizes.length) h.push('<div class="muted">景品はまだありません</div>');
+  g.prizes.forEach(function (z) {
+    h.push('<div class="prize"><div><div>' + esc(z.name) + '</div>' +
+           (z.memo ? '<div class="muted">' + esc(z.memo) + '</div>' : '') +
+           '<div class="can">' + (z.canBuy.length ? z.canBuy.map(function (n) { return '<span class="pill">' + esc(n) + ' 交換できる</span>'; }).join('')
+                                                   : '<span class="muted">まだ誰も届いていない</span>') + '</div></div>' +
+           '<div class="cost">' + z.cost + ' pt</div></div>');
+  });
+  h.push('<div class="muted" style="margin-top:10px">交換したいときはグループで言ってね。管理人' + (g.admin ? '（' + esc(g.admin) + '）' : '') + 'がスプレッドシートの「交換」に1行書くと、ここの💰が減ります。</div>');
+  if (g.exchanges.length) {
+    h.push('<details><summary>最近の交換</summary><div class="rules">');
+    g.exchanges.forEach(function (e) { h.push(esc(e.date) + '　' + esc(e.name) + '　' + esc(e.prize) + '（' + e.cost + 'pt）' +
+      (e.unknown ? ' <span class="ng">← メンバーにない名前なので💰から引かれていません</span>' : '') + '<br>'); });
+    h.push('</div></details>');
+  }
+  h.push('</div>');
+
+  // ルール（下のメニュー「今日」のいちばん下。最初は閉じておく）
+  sec('home');
+  var R = g.rules;
+  var exName = esc(g.players.length ? g.players[0].name : '名前');
+  h.push('<div class="card"><details><summary>📜 ルール（タップで開く）</summary><div class="rules">' +
+         '就寝⭕ ＝ ' + R.bed + '点 ／ 起床⭕ ＝ ' + R.wake + '点<br>' +
+         '全員達成の日（全員が起床⭕）は、全員に +' + R.bonus + '点<br>' +
+         'ランキングは毎月リセット。💰ポイントとレベルは通算で貯まる<br>' +
+         '⭕はLINEの送信時刻で自動判定（目標＋10分までセーフ）<br>' +
+         '点呼は「おやすみ」より先に出す（後から出した目標は登録されず、その夜は⭕にならない）<br>' +
+         '自分の行のかっこに実際の時刻を書くと、ボットが見た時刻より優先される（例：' + exName + '24:00(23:50)  6:00(6:05)）<br>' +
+         '日付は「夜の日付」。朝4時より前の投稿は前の夜の分、4時〜正午の最初の投稿が起床の報告<br>' +
+         'メンバーが増えたり名前を登録し直したりすると、過去の全員達成も数え直されます<br><br>' +
+         '<b>🗺️ 冒険（アケボノ諸島）</b><br>' +
+         '起床⭕の朝に、いる町のヨアケモノ1匹と出会う。就寝⭕もしていたら、もう1匹<br>' +
+         '夜のうちは影だけ見える。寝坊すると逃げる（図鑑に入らない）<br>' +
+         'レアの出やすさ：5%＋起床の連続1夜ごとに2%（最大＋10%）。全員達成の朝は、5%でレアがもう1匹来る<br>' +
+         '次の町へ進むには、守り人の試練（その町に着いた次の夜から数える）とレベルの両方が必要<br>' +
+         '出会いは記録から自動で決まるので、同じ記録なら何度開いても同じ結果<br>' +
+         'メンバーが増えたり記録が直されたりすると全員達成が数え直され、町・かけら・図鑑が戻ることがある</div></details></div>');
+  h.push('</section>');
+
+  // 下のメニュー（冒険が出せないときは、冒険と図鑑のボタンを出さない）
+  var hasAdv = s_hasTab(h, 'adv');
+  var items = [['adv', '🗺️', '冒険'], ['dex', '📖', '図鑑'], ['home', '🏠', '今日'], ['stats', '🏆', '成績'], ['prize', '🎁', '景品']];
+  h.push('<nav class="bnav"><div class="in">' + items.filter(function (x) { return hasAdv || (x[0] !== 'adv' && x[0] !== 'dex'); })
+    .map(function (x) { return '<button data-tab-btn="' + x[0] + '"><span class="ic">' + x[1] + '</span>' + x[2] + '</button>'; }).join('') + '</div></nav>');
+  return h.join('');
+}
+
+function s_hasTab(h, id) { return h.join('').indexOf('data-tab="' + id + '"') >= 0; }
+// 選んだメニューの画面だけを出す
+function showTab(id) {
+  var secs = document.querySelectorAll('.tab');
+  if (!document.querySelector('.tab[data-tab="' + id + '"]')) id = 'home';
+  [].forEach.call(secs, function (x) { x.classList.toggle('on', x.getAttribute('data-tab') === id); });
+  [].forEach.call(document.querySelectorAll('[data-tab-btn]'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab-btn') === id); });
+  // 切り替えたら画面のいちばん上へ。ボタンを押した直後はブラウザが位置を戻すことがあるので、少し後にもう一度
+  function top() { window.scrollTo(0, 0); }
+  top(); if (window.requestAnimationFrame) requestAnimationFrame(top); setTimeout(top, 60);
+}
+document.addEventListener('click', function (ev) {
+  var b = ev.target.closest && ev.target.closest('[data-tab-btn]');
+  if (b) { if (b.blur) b.blur(); showTab(b.getAttribute('data-tab-btn')); }
+});
+
+// ===== プロローグ（はじめて開いたときに流れる物語。タップで進む） =====
+// k：その場面の空の色 / fly：太陽が砕けてかけらが飛ぶ / end：最後の場面（旅人の名前とボタン）
+var PROLOGUE = [
+  { m: 'sun',   l: ['むかし、アケボノ諸島には', '毎朝、まぶしい太陽が', 'のぼっていた。'] },
+  { m: 'break', l: ['ある夜――', '夜の王<span class="k">《ヨルノトバリ》</span>が', '空から太陽を', '引きずり下ろした。'] },
+  { m: 'break', fly: true, l: ['太陽は<span class="k">8つのかけら</span>に砕け、', '島じゅうへ散らばった。'] },
+  { m: 'night', l: ['それから、朝は来ない。', '人々は眠りつづけ、', '朝があったことさえ', '忘れてしまった。'] },
+  { m: 'night', l: ['だが、夜の王にも', 'たった一つ、', '奪えないものがあった。'] },
+  { m: 'night', l: [{ t: '自分の力で', c: 'big' }, { t: '目を覚ます者。', c: 'big' }] },
+  { m: 'hope',  l: ['眠気に勝ち、', '仲間との約束を守る者だけが', '夜明け前の世界を歩ける。', '人は彼らを', '<span class="k">《暁の旅人》</span>と呼ぶ。'] },
+  { m: 'hope',  l: ['霧の向こうには、', '朝にしか姿を見せない', '生き物<span class="k">《ヨアケモノ》</span>。', '8人の守り人が、', 'かけらを託す者を待っている。'] },
+  { m: 'hope',  l: ['そして、夜明けの塔の', 'いちばん上で', '夜の王が――', '<span class="k">おまえたちを待っている。</span>'] },
+  { m: 'dawn',  end: true, l: [{ t: '今宵、{N}人の暁の旅人が', c: 'sm' }, { t: '立ち上がる。', c: 'sm' }] }
+];
+var PRO_KEY = 'asakatsu_prologue_v1';
+function proSeen() { try { return window.localStorage.getItem(PRO_KEY) === '1'; } catch (e) { return false; } }
+function proMark() { try { window.localStorage.setItem(PRO_KEY, '1'); } catch (e) { /* 保存できない環境でも動く */ } }
+function showPrologue(names) {
+  var old = document.getElementById('pro'); if (old) old.remove();
+  var box = document.createElement('div');
+  box.id = 'pro'; box.className = 'pro';
+  var stars = '';
+  for (var i = 0; i < 70; i++) {
+    stars += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;top:' + (Math.random() * 100).toFixed(1) + '%;--o:' +
+             (0.3 + Math.random() * 0.7).toFixed(2) + ';--d:' + (Math.random() * 3).toFixed(1) + 's"></i>';
+  }
+  var shards = '';
+  for (var k = 0; k < 8; k++) {
+    var ang = k / 8 * Math.PI * 2 + 0.3, dist = 170 + (k % 3) * 40;
+    shards += '<span class="shard" style="--x:' + Math.round(Math.cos(ang) * dist) + 'px;--y:' + Math.round(Math.sin(ang) * dist) + 'px">◆</span>';
+  }
+  box.innerHTML = '<div class="stars">' + stars + '</div><div class="sun"></div>' + shards +
+    '<button class="skip">スキップ ›</button><div class="story"></div><div class="tap">タップで進む</div><div class="dots"></div>';
+  document.body.appendChild(box);
+  var story = box.querySelector('.story'), dots = box.querySelector('.dots'), tap = box.querySelector('.tap');
+  dots.innerHTML = PROLOGUE.map(function () { return '<i></i>'; }).join('');
+  var idx = -1, busyUntil = 0;
+  function close() { proMark(); box.remove(); if (!tutSeen()) { try { showTutorial(); } catch (e) { /* 出なくても画面は使える */ } } }
+  function show(n) {
+    idx = n;
+    var sc = PROLOGUE[n];
+    box.className = 'pro m-' + sc.m + (sc.fly ? ' fly' : '');
+    [].forEach.call(dots.children, function (d, j) { d.className = j <= n ? 'on' : ''; });
+    var html = sc.l.map(function (x, j) {
+      var t = typeof x === 'string' ? x : x.t, c = typeof x === 'string' ? '' : x.c;
+      t = t.split('{N}').join(String(names.length));
+      return '<span class="ln ' + c + '" style="animation-delay:' + (0.35 + j * 0.7).toFixed(2) + 's">' + t + '</span>';
+    }).join('');
+    var wait = 0.35 + sc.l.length * 0.7;
+    if (sc.end) {
+      html += '<div class="names">' + names.map(function (nm, j) {
+        return '<span style="animation-delay:' + (wait + j * 0.35).toFixed(2) + 's">' + esc(nm) + '</span>';
+      }).join('') + '</div>';
+      wait += names.length * 0.35;
+      html += '<span class="ln" style="animation-delay:' + (wait + 0.3).toFixed(2) + 's">太陽を取りもどせるのは、</span>' +
+              '<span class="ln" style="animation-delay:' + (wait + 0.9).toFixed(2) + 's">明日の朝、起きた者だけだ。</span>' +
+              '<button class="go" style="animation-delay:' + (wait + 1.6).toFixed(2) + 's">冒険をはじめる</button>';
+      tap.style.display = 'none';
+    } else {
+      tap.style.display = '';
+    }
+    story.innerHTML = html;
+    busyUntil = Date.now() + 600;   // 連打で場面を飛ばしすぎないように
+  }
+  box.addEventListener('click', function (ev) {
+    if (ev.target.closest('.skip') || ev.target.closest('.go')) { close(); return; }
+    if (Date.now() < busyUntil) return;
+    if (idx < PROLOGUE.length - 1) show(idx + 1);
+  });
+  show(0);
+}
+// ===== チュートリアル（遊び方。はじめてのときだけプロローグの後に流れる） =====
+var TUT_KEY = 'asakatsu_tutorial_v1';
+function tutSeen() { try { return window.localStorage.getItem(TUT_KEY) === '1'; } catch (e) { return false; } }
+function tutMark() { try { window.localStorage.setItem(TUT_KEY, '1'); } catch (e) { /* 保存できない環境でも動く */ } }
+function tutorialCards() {
+  var R = (DATA && DATA.rules) || { bed: 1, wake: 1, bonus: 2 };
+  var nm = esc(playerNames()[0] || '名前');
+  return [
+    { i: '🌙', t: '毎晩やること',
+      b: '寝る前に、LINEの点呼に<b>寝る時刻と起きる時刻の目標</b>を書く。<br>寝るときは<b>「おやすみ」で始まるメッセージ</b>を送る。目標の<b>10分後まで</b>なら <span class="ok">⭕</span>。' +
+         '<div class="chat"><div class="bub">12/10\n' + nm + '24:00  6:00<small>点呼</small></div><div class="bub">おやすみ😴<small>23:58</small></div></div>' +
+         '<div class="tip">⚠️ 点呼は必ず「おやすみ」より<b>先に</b>。後から出すと目標が登録されず、その夜は⭕にならない。<br>' +
+         '💡 「おやすみ」の後にグループへ投稿すると、その時刻が寝た時刻になる。送ったら、スマホを置こう。報告はスマホのLINEから。</div>' },
+    { i: '☀️', t: '毎朝やること',
+      b: '起きたら、すぐに<b>何か1つ投稿</b>する。「おはよう」だけでOK。<br><b>朝4時〜正午</b>の最初の投稿が「起きた時刻」になる。目標の<b>10分後まで</b>なら <span class="ok">⭕</span>。' +
+         '<div class="chat"><div class="bub">おはよう☀️<small>6:07 → ⭕</small></div></div>' +
+         '<div class="tip">⚠️ 朝4時より前に送ると、起床ではなく「寝た時刻」の更新になる。<br>' +
+         '💡 投稿が遅れただけなら、自分の行のかっこに実際の時刻を書いて点呼を出し直せばOK。<br>例：' + nm + '24:00(23:50)  6:00(6:05)</div>' },
+    { i: '💰', t: '⭕がポイントになる',
+      b: '<div class="pts"><span>就寝⭕ <em>' + R.bed + '点</em></span><span>起床⭕ <em>' + R.wake + '点</em></span><span>全員が起床⭕ <em>全員に＋' + R.bonus + '点</em></span></div>' +
+         'ポイントがたまると<b>レベルが上がり</b>、<b>景品ショップ</b>で交換できる。<br>ランキングは毎月リセット。ポイントとレベルはずっと貯まる。' +
+         '<div class="tip">💡 くわしいルールは、下のメニュー「🏠 今日」のいちばん下。</div>' },
+    { i: '👤', t: '朝の出会い',
+      b: '夜のうちは、霧の向こうに<b>影だけ</b>が見える。<br>次の朝に<b>起床<span class="ok">⭕</span>なら正体が分かり</b>、図鑑に入る。<br><b>寝坊すると逃げてしまう。</b>' +
+         '<div class="tip">💡 就寝⭕もしていたら、もう1匹。起床⭕が続くほど、★★★のレアが来やすくなる。</div>' },
+    { i: '🗺️', t: '旅をすすめる',
+      b: '町には、夜の王から太陽のかけらを守る<b>守り人</b>がいる。<br><b>守り人の試練</b>をこえて、<b>レベル</b>も足りていれば、かけらをもらって次の町へ。<br>' +
+         '8つのかけらを集めたら、<b>夜明けの塔</b>へ。塔の扉は、3人のかけらがそろった朝に開く……らしい。' +
+         '<div class="tip">💡 今の試練と進み具合は、冒険の欄の自分のところに出る。</div>' },
+    { i: '🤝', t: '仲間と進む',
+      b: '<b>全員が起床<span class="ok">⭕</span>の朝</b>は、光が強くなる。<br>・全員に＋' + R.bonus + '点<br>・光に誘われて、レアがもう1匹来ることも<br>・<b>チームの挑戦</b>が1日すすむ' +
+         '<div class="tip">💡 自分が起きるだけでなく、仲間を起こすのも作戦のうち。</div>' }
+  ];
+}
+function showTutorial() {
+  var old = document.getElementById('tut'); if (old) old.remove();
+  var cards = tutorialCards();
+  var box = document.createElement('div');
+  box.id = 'tut'; box.className = 'tut';
+  box.innerHTML = '<div class="step"></div><button class="skip">スキップ ›</button><div class="tcard"></div>' +
+    '<div class="nav"><div class="dots">' + cards.map(function () { return '<i></i>'; }).join('') + '</div><button class="next"></button></div>';
+  document.body.appendChild(box);
+  var card = box.querySelector('.tcard'), next = box.querySelector('.next'), step = box.querySelector('.step'), dots = box.querySelector('.dots');
+  var idx = 0;
+  function close() { tutMark(); box.remove(); }
+  function show(n) {
+    idx = n;
+    var c = cards[n];
+    step.textContent = '遊び方 ' + (n + 1) + ' / ' + cards.length;
+    card.innerHTML = '<div class="ti">' + c.i + '</div><h3>' + c.t + '</h3><div class="tb">' + c.b + '</div>';
+    card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+    card.scrollTop = 0;
+    [].forEach.call(dots.children, function (d, j) { d.className = j <= n ? 'on' : ''; });
+    next.textContent = n === cards.length - 1 ? '冒険へ出発！' : '次へ ›';
+  }
+  box.querySelector('.skip').addEventListener('click', close);
+  next.addEventListener('click', function () { if (idx < cards.length - 1) show(idx + 1); else close(); });
+  show(0);
+}
+function playerNames() { return (DATA && DATA.players ? DATA.players : []).map(function (p) { return p.name; }); }
+document.addEventListener('click', function (ev) {
+  var b = ev.target.closest && ev.target.closest('[data-act="prologue"]');
+  if (b) showPrologue(playerNames());
+  var t = ev.target.closest && ev.target.closest('[data-act="tutorial"]');
+  if (t) showTutorial();
+});
+
+function start() {
+try {
+  if (DATA.error) throw new Error(DATA.error);
+  document.getElementById('app').innerHTML = render(DATA);
+  showTab(ADV_FAILED ? 'home' : 'adv');   // 開いたら冒険から（冒険が出せないとき・描けなかったときは「今日」）
+  // はじめて開いたときだけ物語を流す（この端末で一度見たら、次からは出さない）
+  if (DATA.world && !proSeen()) { try { showPrologue(playerNames()); } catch (e2) { /* 物語が出なくても画面は使える */ } }
+  else if (DATA.world && !tutSeen()) { try { showTutorial(); } catch (e3) { /* 遊び方が出なくても画面は使える */ } }
+} catch (e) {
+  document.getElementById('app').innerHTML = '<div class="err">読み込みに失敗しました：' + esc(e.message) + '</div>';
+}
+}
+if (DATA) start();
+else {
+  // GitHub Pages 版：開いてから記録を受け取る
+  document.getElementById('app').innerHTML = '<div class="loading">☀️ 記録を読み込み中……</div>';
+  fetch(DATA_URL + '?json=1').then(function (r) { if (!r.ok) throw new Error('通信 ' + r.status); return r.json(); })
+    .then(function (d) { DATA = d; start(); })
+    .catch(function (e) {
+      document.getElementById('app').innerHTML = '<div class="err">記録を読み込めませんでした（' + esc(e.message) + '）。少し待って開き直してください。</div>';
+    });
+}
+</script>
+</body>
+</html>
