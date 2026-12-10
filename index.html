@@ -122,6 +122,8 @@
   .mon .ds { font-size: 11px; color: var(--sub); margin-top: 3px; line-height: 1.5; }
   .mon.rare { background: linear-gradient(135deg, rgba(255,215,0,0.18), rgba(167,139,250,0.18)); border: 1px solid rgba(255,215,0,0.45); }
   .sil { filter: brightness(0) invert(1); opacity: 0.55; text-shadow: none; }
+  .ic.mystery { display: inline-flex; align-items: center; justify-content: center; width: 1.25em; height: 1.25em; border-radius: 50%;
+    background: rgba(255,255,255,0.08); border: 2px dashed rgba(255,255,255,0.25); color: rgba(255,255,255,0.55); font-weight: 700; font-size: 34px; line-height: 1; text-shadow: none; }
   .sil.glow { filter: brightness(0) invert(1) drop-shadow(0 0 8px #ffd34d); opacity: 0.8; }
   .stars { font-size: 11px; color: var(--sub); margin-top: 4px; }
   .stars.r { color: #ffd34d; font-weight: 700; }
@@ -396,9 +398,10 @@ function monCard(m, mode) {
            '<div class="mn">' + esc(m.name) + '</div><div class="stars' + (m.rare ? ' r' : '') + '">' + (m.rare ? '★★★ レア' : '★') + ' ・ <span class="lit">🔦 見えた</span></div>' +
            (m.bread ? '<div class="hint">🍞 パンの香りで来た</div>' : '') + '<div class="ds">' + esc(m.desc) + '</div></div>';
   }
+  // 夜の気配・逃した相手：形もレアかどうかも見せない。全部同じ「？」（2026-12-11 本人「シルエットですら萎える・ネタバレしなくていい」）
   if (mode !== 'met') {
-    return '<div class="mon"><span class="ic sil' + (m.rare ? ' glow' : '') + '">' + esc(m.icon) + '</span>' +
-           '<div class="mn muted">？？？</div><div class="stars' + (m.rare ? ' r' : '') + '">' + (m.rare ? '★★★ 光る影' : '★') + '</div></div>';
+    return '<div class="mon"><span class="ic mystery">？</span><div class="mn muted">？？？</div>' +
+           (mode === 'gone' ? '<div class="stars">逃げてしまった</div>' : '') + '</div>';
   }
   return '<div class="mon' + (m.rare ? ' rare' : '') + '"><span class="ic">' + esc(m.icon) + '</span>' +
          '<div class="mn">' + esc(m.name) + (m.isNew ? '<span class="new">NEW</span>' : '') + '</div>' +
