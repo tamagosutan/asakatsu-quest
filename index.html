@@ -15,7 +15,7 @@
 <meta name="robots" content="noindex, nofollow">
 <style>
   :root {
-    --bg1: #0b1026; --bg2: #1d1747; --card: rgba(255,255,255,0.07); --line: rgba(255,255,255,0.12);
+    --bg1: #0b1026; --bg2: #1d1747; --card: rgba(22,19,52,0.8); --line: rgba(255,255,255,0.12);
     --text: #f4f1ff; --sub: #b9b3d9; --sun: #ffb347; --sun2: #ff6f61; --ok: #4ade80; --ng: #f87171; --wait: #8b87a8;
   }
   * { box-sizing: border-box; }
@@ -154,6 +154,100 @@
   .dx.rare { border: 1px solid rgba(255,215,0,0.35); }
   .dx .ds { color: var(--sub); font-size: 10px; line-height: 1.4; }
   .region { margin-top: 12px; font-size: 13px; font-weight: 700; color: #c4b5fd; }
+  /* 町の景色・勇者・倉庫（2026-12-11） */
+  .bgscene { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+  .bgscene svg { width: 100%; height: 100%; display: block; }
+  .bgscene::after { content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(11,16,38,0.10) 0%, rgba(11,16,38,0.55) 42%, rgba(11,16,38,0.9) 100%); }
+  .scene { position: relative; height: 92px; border-radius: 14px; overflow: hidden; margin-bottom: 8px; }
+  .scene.big { height: 210px; margin: -16px -16px 12px; border-radius: 18px 18px 0 0; }
+  .scene .scenesvg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* Codex の絵（あるときだけ。無い町・勇者は手描きのまま） */
+  .sceneimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; display: block; }
+  .bgscene .sceneimg { object-position: 50% 45%; }
+  .tint { position: absolute; inset: 0; pointer-events: none; }
+  .tint.dusk { background: linear-gradient(180deg, rgba(255,110,60,0.18), rgba(120,40,90,0.22)); }
+  .tint.night { background: rgba(10,13,46,0.58); }
+  .scene .hero-on.img { width: 100px; height: 82px; bottom: 0; }
+  .scene.big .hero-on.img { width: 170px; height: 168px; bottom: 2px; }
+  .hero-on.img img, .cls .heroimg { position: absolute; left: 0; bottom: 0; width: auto; display: block;
+    filter: drop-shadow(0 3px 3px rgba(0,0,0,0.45)); }
+  .scene .hero-on { position: absolute; left: 10px; bottom: 2px; width: 44px; height: 66px; }
+  .scene.big .hero-on { left: 18px; bottom: 6px; width: 80px; height: 120px; }
+  .hero-on svg { width: 100%; height: 100%; display: block; }
+  .scene .place { position: absolute; right: 8px; top: 8px; padding: 3px 10px; border-radius: 99px; background: rgba(10,10,30,0.6);
+    font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .scene .place small { margin-left: 6px; font-weight: 400; color: #ffe2a8; }
+  .scene.big .place { font-size: 15px; top: 10px; right: 10px; }
+  .who-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .who-row b { font-size: 17px; margin-right: 2px; }
+  .mini-btn { margin-left: auto; padding: 4px 10px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08);
+    color: var(--text); font-size: 12px; font-family: inherit; cursor: pointer; }
+  .box-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+  .box-tabs .mini-btn { margin-left: 0; }
+  .mini-btn.on { border-color: #ffd34d; color: #ffd34d; background: rgba(255,211,77,0.12); }
+  .talk { margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,0.08); font-size: 13px; line-height: 1.65; position: relative; }
+  .talk::before { content: ''; position: absolute; left: 24px; top: -7px; border: 7px solid transparent; border-top: 0; border-bottom-color: rgba(255,255,255,0.08); }
+  .enc { display: block; }
+  .boxgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .bx { text-align: center; padding: 10px 4px 8px; border-radius: 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); }
+  .bx .ic { font-size: 34px; display: block; line-height: 1.2; }
+  .bx .bn { font-size: 12px; font-weight: 700; margin-top: 2px; }
+  .bx .bc { font-size: 11px; color: var(--sub); }
+  .bx.rare { background: linear-gradient(135deg, rgba(255,215,0,0.16), rgba(167,139,250,0.16)); border-color: rgba(255,215,0,0.45); }
+  .stat small { font-size: 12px; color: var(--sub); }
+  .gems { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+  .gem { text-align: center; padding: 6px 2px; border-radius: 10px; background: rgba(255,255,255,0.05); font-size: 10px; color: var(--wait); }
+  .gem span { display: block; font-size: 20px; color: rgba(255,255,255,0.2); }
+  .gem.on { color: var(--text); background: rgba(255,211,77,0.12); }
+  .gem.on span { color: #ffd34d; text-shadow: 0 0 8px rgba(255,200,80,0.7); }
+  .hd-left { position: absolute; top: 0; left: 0; }
+  .pick { position: fixed; inset: 0; z-index: 1002; background: rgba(8,8,24,0.94); overflow-y: auto; padding: 30px 16px 40px; }
+  .pk-in { max-width: 460px; margin: 0 auto; text-align: center; }
+  .pk-in h3 { font-size: 22px; margin: 0 0 6px; color: #ffd34d; }
+  .pk { display: block; width: 100%; margin-top: 12px; padding: 0; border: 2px solid rgba(255,255,255,0.15); border-radius: 16px; background: none;
+    cursor: pointer; position: relative; font-family: inherit; color: var(--text); overflow: hidden; }
+  .pk .scene { margin: 0; border-radius: 0; height: 100px; }
+  .pk-nm { position: absolute; left: 66px; bottom: 10px; font-size: 20px; font-weight: 800; text-shadow: 0 2px 8px rgba(0,0,0,0.85); }
+  .cls-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+  .cls { padding: 10px 6px; border-radius: 16px; border: 2px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.06);
+    color: var(--text); font-family: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
+  .cls svg { width: 70px; height: 105px; display: block; margin: 0 auto 4px; }
+  /* 第2弾：相棒・バッグ・ログインボーナス・お知らせ（2026-12-11） */
+  .scene .crew { position: absolute; left: 10px; bottom: 2px; display: flex; align-items: flex-end; }
+  .scene.big .crew { left: 18px; bottom: 6px; }
+  .scene .crew .hero-on { position: relative; left: auto; bottom: auto; }
+  .scene .crew .hero-on.img { width: auto; display: flex; align-items: flex-end; }
+  .scene .crew .hero-on.img img { position: static; }
+  .buddy { font-size: 22px; line-height: 1; margin: 0 0 2px -4px; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.55)); }
+  .scene.big .buddy { font-size: 38px; margin-bottom: 4px; }
+  .stamps { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 8px 0 4px; }
+  .stamp { text-align: center; padding: 5px 0 3px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px dashed rgba(255,255,255,0.18); font-size: 18px; opacity: 0.45; }
+  .stamp small { display: block; font-size: 9px; color: var(--sub); }
+  .stamp.on { opacity: 1; border-style: solid; border-color: rgba(255,211,77,0.5); background: rgba(255,211,77,0.1); }
+  .stamp.today { box-shadow: 0 0 0 2px #ffd34d; }
+  .bag { display: grid; gap: 8px; margin-top: 8px; }
+  .bag .it { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,0.06); }
+  .bag .it .ic { font-size: 28px; flex: none; }
+  .bag .it .nm { font-weight: 800; font-size: 14px; }
+  .bag .it .ds { color: var(--sub); font-size: 11px; line-height: 1.45; }
+  .bag .it .cnt { margin-left: auto; text-align: right; white-space: nowrap; font-size: 15px; font-weight: 800; }
+  .bag .it .cnt .mini-btn { display: block; margin: 4px 0 0 auto; }
+  .bag .it.zero { opacity: 0.5; }
+  .using { display: block; margin-top: 4px; font-size: 11px; color: #ffd34d; font-weight: 700; }
+  .partner-now { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+  .partner-now .ic { font-size: 34px; }
+  .lb-ic { font-size: 72px; line-height: 1.2; margin: 10px 0 4px; }
+  .toast { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 2000; max-width: 92%; padding: 10px 16px; border-radius: 14px;
+    background: rgba(20,18,50,0.96); border: 1px solid rgba(255,211,77,0.45); font-size: 13px; line-height: 1.5; box-shadow: 0 6px 20px rgba(0,0,0,0.45); }
+  .busy { position: fixed; inset: 0; z-index: 1999; background: rgba(8,8,24,0.45); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .busy span { padding: 10px 18px; border-radius: 14px; background: rgba(20,18,50,0.95); }
+  .keyform { margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12); }
+  .keyform input { width: 70%; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); color: var(--text); font-size: 14px; }
+  .mon .lit { color: #ffd34d; }
+  .cls .heroimg-wrap { position: relative; width: 100%; height: 120px; margin: 0 auto 4px; }
+  .cls .heroimg { left: 50%; transform: translateX(-50%); }
+  .cls.on { border-color: #ffd34d; background: rgba(255,211,77,0.12); }
   /* プロローグ（最初に流れる物語） */
   .pro { position: fixed; inset: 0; z-index: 1000; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent;
     background: #05060f; transition: background 1.6s ease; display: flex; flex-direction: column; justify-content: center; }
@@ -258,6 +352,11 @@ function nextDay(s) {
 }
 function monCard(m, mode) {
   // mode: 'shadow'（夜の影）/ 'gone'（逃した影）/ 'met'（出会った）
+  if (mode === 'shadow' && m.lit) {   // ランタンで正体が見えている
+    return '<div class="mon' + (m.rare ? ' rare' : '') + '"><span class="ic">' + esc(m.icon) + '</span>' +
+           '<div class="mn">' + esc(m.name) + '</div><div class="stars' + (m.rare ? ' r' : '') + '">' + (m.rare ? '★★★ レア' : '★') + ' ・ <span class="lit">🔦 見えた</span></div>' +
+           (m.bread ? '<div class="hint">🍞 パンの香りで来た</div>' : '') + '<div class="ds">' + esc(m.desc) + '</div></div>';
+  }
   if (mode !== 'met') {
     return '<div class="mon"><span class="ic sil' + (m.rare ? ' glow' : '') + '">' + esc(m.icon) + '</span>' +
            '<div class="mn muted">？？？</div><div class="stars' + (m.rare ? ' r' : '') + '">' + (m.rare ? '★★★ 光る影' : '★') + '</div></div>';
@@ -266,25 +365,551 @@ function monCard(m, mode) {
          '<div class="mn">' + esc(m.name) + (m.isNew ? '<span class="new">NEW</span>' : '') + '</div>' +
          '<div class="stars' + (m.rare ? ' r' : '') + '">' + (m.rare ? '★★★ レア' : '★') + (m.isNew ? '' : ' ・ ' + m.count + '回目') + '</div>' +
          (m.bonus ? '<div class="hint">全員達成の光に誘われて現れた！</div>' : '') +
+         (m.bread ? '<div class="hint">🍞 パンの香りで来た</div>' : '') +
          '<div class="ds">' + esc(m.desc) + '</div></div>';
 }
+// ===== 町の景色・勇者の姿・自分を選ぶ・倉庫（2026-12-11 追加） =====
+// 絵は Codex の画像があればそれを使い、無いものはこの中で手描きする（sceneHtml / heroHtml）。町は9か所、時間帯（夜明け・昼・夕方・夜）で空と明かりが変わる。
+var ME_KEY = 'asakatsu-me', CLS_KEY = 'asakatsu-cls-';
+var ME = null;        // この携帯で選んだ「自分」
+var BOX_VIEW = null;  // 倉庫で見ている人（null＝自分）
+var CLASSES = [
+  { id: 'sword',  name: '剣士',     main: '#d9534f', hair: '#4a2c1d' },
+  { id: 'mage',   name: '魔法使い', main: '#6c5ce7', hair: '#ece6f6' },
+  { id: 'archer', name: '弓使い',   main: '#2e9e5b', hair: '#a5642b' },
+  { id: 'monk',   name: '武闘家',   main: '#f39c12', hair: '#22202e' }
+];
+// 装備は町が進むと良くなる（2つ目の町ごとに1段）
+var GEAR = [
+  { name: '旅人の服',     body: '#8b6b4a', trim: '#5e4630', cape: '' },
+  { name: '革の装備',     body: '#a8763e', trim: '#6b4423', cape: '' },
+  { name: '鉄の装備',     body: '#8a94a6', trim: '#525b6b', cape: '#3b5b9a' },
+  { name: '銀の装備',     body: '#d6dde8', trim: '#8f9bb0', cape: '#b03a48' },
+  { name: '夜明けの装備', body: '#f4c84a', trim: '#b8862a', cape: '#7b3fa0' }
+];
+function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* 保存できない環境でも動く */ } }
+function gearOf(townIdx) { return Math.max(0, Math.min(4, Math.floor((townIdx || 0) / 2))); }
+function classOf(name) {
+  var pl = DATA && DATA.players ? findPlayer(DATA, name) : null;
+  var id = (pl && pl.cls) || lsGet(CLS_KEY + name);   // 全員にそろった設定 → この携帯で選んだ姿 → 名前から
+  for (var i = 0; i < CLASSES.length; i++) if (CLASSES[i].id === id) return CLASSES[i];
+  var s = 0; for (var j = 0; j < String(name).length; j++) s += String(name).charCodeAt(j);
+  return CLASSES[s % CLASSES.length];   // 選んでいない人は名前から決まる
+}
+function findPlayer(g, name) { for (var i = 0; i < g.players.length; i++) if (g.players[i].name === name) return g.players[i]; return null; }
+function meOf(g) { var n = lsGet(ME_KEY); return findPlayer(g, n) ? n : null; }
+function townOf(p) { return p && p.adv && p.adv.cur ? p.adv.cur.idx : 0; }
+function phaseOf(now) {
+  var h = +String(now || '').slice(11, 13);
+  if (isNaN(h)) return 'day';
+  return h >= 4 && h < 7 ? 'dawn' : h >= 7 && h < 16 ? 'day' : h >= 16 && h < 19 ? 'dusk' : 'night';
+}
+
+// ---- Codex の絵（2026-12-11） ----
+// どの絵があるかは組み立て（build.js）が書き込む。書き込まれていなければ全部手描き。
+var IMG = /*IMG*/{"base":"img/","town":{"0_dawn":1,"0_night":1,"1_dawn":1,"1_night":1,"2_dawn":1,"2_night":1,"3_dawn":1,"3_night":1,"4_dawn":1,"4_night":1,"5_dawn":1,"5_night":1,"6_dawn":1,"6_night":1,"7_dawn":1,"7_night":1,"8_dawn":1,"8_night":1},"hero":{"archer_0":1,"archer_1":1,"archer_2":1,"archer_3":1,"archer_4":1,"mage_0":1,"mage_1":1,"mage_2":1,"mage_3":1,"mage_4":1,"monk_0":1,"monk_1":1,"monk_2":1,"monk_3":1,"monk_4":1,"sword_0":1,"sword_1":1,"sword_2":1,"sword_3":1,"sword_4":1}}/*IMG*/;
+// 年齢が上がるほど大きく立たせる（10歳→25歳）
+var HERO_H = [0.70, 0.79, 0.88, 0.95, 1];
+function heroHtml(cls, tier, inPicker) {
+  var k = cls.id + '_' + tier;
+  if (!IMG.hero[k]) return inPicker ? heroSvg(cls, tier) : '<div class="hero-on">' + heroSvg(cls, tier) + '</div>';
+  var img = '<img class="heroimg" src="' + IMG.base + 'hero_' + k + '.webp" alt="" onerror="this.style.visibility=\'hidden\'" style="height:' + Math.round(HERO_H[tier] * 100) + '%">';
+  return inPicker ? '<div class="heroimg-wrap">' + img + '</div>' : '<div class="hero-on img">' + img + '</div>';
+}
+// 町の景色：朝の絵（夜は夜の絵）。昼はそのまま、夕方は色をかぶせる。夜の絵がまだ無ければ朝の絵を暗くする。
+function sceneHtml(idx, phase, uid) {
+  var night = phase === 'night', k = idx + '_' + (night ? 'night' : 'dawn'), tint = phase === 'dusk' ? 'dusk' : '';
+  if (!IMG.town[k] && night && IMG.town[idx + '_dawn']) { k = idx + '_dawn'; tint = 'night'; }
+  if (!IMG.town[k]) return sceneSvg(idx, phase, uid);
+  return '<img class="sceneimg" src="' + IMG.base + 'town' + k + '.jpg" alt="" onerror="this.style.visibility=\'hidden\'">' + (tint ? '<div class="tint ' + tint + '"></div>' : '');
+}
+
+// ---- 勇者（64×96） ----
+function heroSvg(cls, tier) {
+  var C = cls, G = GEAR[tier], skin = '#f6d3b0', s = [];
+  s.push('<svg class="herosvg" viewBox="0 0 64 96" xmlns="http://www.w3.org/2000/svg">');
+  if (tier >= 4) s.push('<circle cx="32" cy="52" r="30" fill="#ffd34d" opacity="0.25"/>');
+  s.push('<ellipse cx="32" cy="91" rx="17" ry="3.5" fill="#000" opacity="0.35"/>');
+  if (C.id === 'archer') s.push('<rect x="40" y="36" width="6" height="22" rx="2" fill="#7a5230" transform="rotate(20 43 47)"/>' +
+                                '<path d="M42 34 l2 -6 l2 6 M45 33 l3 -5 l1 6" stroke="#e8e8e8" stroke-width="1.4" fill="none" transform="rotate(20 43 47)"/>');
+  if (G.cape) s.push('<path d="M19 45 L45 45 L51 85 L13 85 Z" fill="' + G.cape + '"/>');
+  s.push('<rect x="24" y="70" width="7" height="17" rx="3" fill="#3a2f45"/><rect x="33" y="70" width="7" height="17" rx="3" fill="#3a2f45"/>' +
+         '<rect x="22" y="84" width="10" height="5" rx="2" fill="#2a1f1a"/><rect x="32" y="84" width="10" height="5" rx="2" fill="#2a1f1a"/>');
+  s.push('<rect x="20" y="44" width="24" height="30" rx="7" fill="' + G.body + '"/>' +
+         '<path d="M28 44 L36 44 L36 74 L28 74 Z" fill="' + C.main + '" opacity="0.92"/>' +
+         '<rect x="20" y="61" width="24" height="4" fill="' + G.trim + '"/><rect x="30" y="60.5" width="4" height="5" rx="1" fill="#ffd34d"/>');
+  if (tier >= 2) s.push('<circle cx="20.5" cy="47" r="5.5" fill="' + G.trim + '"/><circle cx="43.5" cy="47" r="5.5" fill="' + G.trim + '"/>');
+  s.push('<rect x="13" y="46" width="7" height="20" rx="3.5" fill="' + G.body + '"/><rect x="44" y="46" width="7" height="20" rx="3.5" fill="' + G.body + '"/>');
+  var hand = C.id === 'monk' ? C.main : skin, hr = C.id === 'monk' ? 4.6 : 3.6;
+  s.push('<circle cx="16.5" cy="67" r="' + hr + '" fill="' + hand + '"/><circle cx="47.5" cy="67" r="' + hr + '" fill="' + hand + '"/>');
+  // 頭
+  s.push('<circle cx="32" cy="30" r="14" fill="' + skin + '"/>' +
+         '<path d="M18 31 Q17 14 32 14 Q47 14 46 31 Q43 22 33 21 Q25 21 22 25 Q20 27 18 31 Z" fill="' + C.hair + '"/>' +
+         '<ellipse cx="27" cy="31.5" rx="1.9" ry="2.5" fill="#2a1d3a"/><ellipse cx="37" cy="31.5" rx="1.9" ry="2.5" fill="#2a1d3a"/>' +
+         '<circle cx="27.6" cy="30.6" r="0.7" fill="#fff"/><circle cx="37.6" cy="30.6" r="0.7" fill="#fff"/>' +
+         '<circle cx="23.5" cy="35.5" r="2" fill="#f39a9a" opacity="0.5"/><circle cx="40.5" cy="35.5" r="2" fill="#f39a9a" opacity="0.5"/>' +
+         '<path d="M29.5 37.5 Q32 39.3 34.5 37.5" stroke="#8a4b3a" stroke-width="1.2" fill="none" stroke-linecap="round"/>');
+  // 職業ごとの持ち物
+  if (C.id === 'sword') {
+    if (tier >= 3) s.push('<path d="M19 22 Q32 16 45 22" stroke="#ffd34d" stroke-width="2.2" fill="none"/><circle cx="32" cy="18" r="1.8" fill="#ff6f61"/>');
+    s.push('<rect x="46" y="27" width="3.4" height="35" rx="1" fill="#eef3f8" stroke="#9aa5b5" stroke-width="0.6"/>' +
+           '<rect x="42.4" y="60" width="10.6" height="3" rx="1.2" fill="#d4a017"/><rect x="46.3" y="63" width="2.8" height="6" fill="#6b4423"/>');
+  } else if (C.id === 'mage') {
+    s.push('<path d="M16 24 L48 24 L37 5 Q34 0 31 6 Z" fill="' + C.main + '"/><ellipse cx="32" cy="24" rx="18.5" ry="3.6" fill="' + C.main + '"/>' +
+           '<path d="M34 12 l1 2.2 2.3 .3 -1.7 1.6 .4 2.3 -2 -1.1 -2 1.1 .4 -2.3 -1.7 -1.6 2.3 -.3z" fill="#ffd34d"/>' +
+           '<rect x="14.8" y="27" width="3" height="60" rx="1.5" fill="#7a5230"/>' +
+           '<circle cx="16.3" cy="24" r="8.5" fill="#8fe3ff" opacity="0.3"/><circle cx="16.3" cy="24" r="5" fill="#bdf0ff"/>');
+  } else if (C.id === 'archer') {
+    s.push('<path d="M16 33 Q15 11 32 11 Q49 11 48 33 L46 34 Q45 20 32 19 Q20 20 18 34 Z" fill="' + C.main + '"/>' +
+           '<path d="M13 40 Q2 58 13 77" stroke="#7a5230" stroke-width="2.8" fill="none" stroke-linecap="round"/>' +
+           '<line x1="13" y1="40" x2="13" y2="77" stroke="#f0f0f0" stroke-width="0.8"/>');
+  } else {
+    s.push('<rect x="18" y="21.5" width="28" height="4.2" rx="1" fill="' + C.main + '"/><path d="M45 22 L54 18 L51 27 Z" fill="' + C.main + '"/>');
+  }
+  if (tier >= 4) s.push('<path d="M8 20 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2z M56 58 l1 2.4 2.4 1 -2.4 1 -1 2.4 -1 -2.4 -2.4 -1 2.4 -1z" fill="#fff6c8"/>');
+  s.push('</svg>');
+  return s.join('');
+}
+
+// ---- 町の景色（360×200） ----
+var SKY_ = {
+  night: ['#0b1030', '#2f2766', '#3d2f72'], dawn: ['#2c2b6e', '#d9707a', '#ffc27a'],
+  day:   ['#4fa6ea', '#8fcff5', '#d6efff'], dusk: ['#3a2a6e', '#d8636e', '#ffae63']
+};
+var SHADE_ = { night: ['#0a0d2e', 0.55], dawn: ['#3a1f5a', 0.22], day: ['#ffffff', 0], dusk: ['#4a1f4a', 0.3] };
+var LIGHT_ = { night: 1, dawn: 0.9, day: 0.3, dusk: 0.9 };
+function sceneSvg(idx, phase, uid) {
+  var B = [], L = [], X = [];   // B＝景色、L＝明かり（暗くしたあとに上から描く）、X＝霧・雪など手前のもの
+  var id = 'g' + uid;
+  function house(x, y, w, h, wall, roof, roofH) {
+    roofH = roofH || h * 0.7;
+    B.push('<rect x="' + x + '" y="' + (y - h) + '" width="' + w + '" height="' + h + '" fill="' + wall + '"/>' +
+           '<path d="M' + (x - 4) + ' ' + (y - h) + ' L' + (x + w / 2) + ' ' + (y - h - roofH) + ' L' + (x + w + 4) + ' ' + (y - h) + ' Z" fill="' + roof + '"/>' +
+           '<rect x="' + (x + w / 2 - 3.5) + '" y="' + (y - 11) + '" width="7" height="11" fill="#4a3426"/>');
+    L.push('<rect x="' + (x + 5) + '" y="' + (y - h + 6) + '" width="6" height="6" rx="1" fill="#ffd27a"/>' +
+           (w > 30 ? '<rect x="' + (x + w - 11) + '" y="' + (y - h + 6) + '" width="6" height="6" rx="1" fill="#ffd27a"/>' : ''));
+  }
+  function tree(x, y, s, col) {
+    B.push('<rect x="' + (x - 2) + '" y="' + (y - 8 * s) + '" width="4" height="' + (8 * s) + '" fill="#5a3d28"/>' +
+           '<circle cx="' + x + '" cy="' + (y - 13 * s) + '" r="' + (9 * s) + '" fill="' + col + '"/>');
+  }
+  function pine(x, y, s, col, snow) {
+    B.push('<rect x="' + (x - 1.5) + '" y="' + (y - 5 * s) + '" width="3" height="' + (5 * s) + '" fill="#4a3426"/>' +
+           '<path d="M' + (x - 9 * s) + ' ' + (y - 5 * s) + ' L' + x + ' ' + (y - 30 * s) + ' L' + (x + 9 * s) + ' ' + (y - 5 * s) + ' Z" fill="' + col + '"/>' +
+           (snow ? '<path d="M' + (x - 4 * s) + ' ' + (y - 20 * s) + ' L' + x + ' ' + (y - 30 * s) + ' L' + (x + 4 * s) + ' ' + (y - 20 * s) + ' Z" fill="#f4f8ff"/>' : ''));
+  }
+  function ridge(y, amp, col, k) {   // なだらかな丘・山並み
+    var d = 'M0 200 L0 ' + y;
+    for (var i = 0; i <= 6; i++) d += ' Q' + (i * 60 + 30) + ' ' + (y - amp * (((i + k) % 3) - 0.6)) + ' ' + (i * 60 + 60) + ' ' + (y + (i % 2 ? amp * 0.3 : -amp * 0.2));
+    B.push('<path d="' + d + ' L360 200 Z" fill="' + col + '"/>');
+  }
+  if (idx === 0) {          // ヒノデ村：緑の丘と、わらぶきの家
+    ridge(118, 14, '#8cb978', 1); ridge(140, 10, '#6aa257', 2);
+    B.push('<rect x="0" y="160" width="360" height="40" fill="#5a9447"/><path d="M150 200 Q175 175 172 160 L186 160 Q190 178 214 200 Z" fill="#d9c08a"/>');
+    house(48, 158, 40, 24, '#ecd6aa', '#b5653a'); house(108, 162, 32, 20, '#e4c99c', '#9c4f2e');
+    house(236, 158, 44, 26, '#f0ddb6', '#b5653a'); house(298, 163, 30, 19, '#e7cfa2', '#a85a32');
+    tree(26, 162, 1.1, '#3f7a3a'); tree(205, 160, 0.9, '#4a8a42'); tree(342, 162, 1.2, '#3f7a3a');
+    B.push('<path d="M92 170 h40 M92 166 v8 M102 166 v8 M112 166 v8 M122 166 v8 M132 166 v8" stroke="#8a6a44" stroke-width="2"/>');
+  } else if (idx === 1) {   // キリノ谷：切り立った崖と石の橋、霧
+    B.push('<path d="M0 60 L40 70 L70 110 L95 140 L110 200 L0 200 Z" fill="#5b6b66"/><path d="M360 50 L320 72 L285 115 L262 145 L250 200 L360 200 Z" fill="#56655f"/>');
+    B.push('<path d="M110 200 L120 165 L240 165 L250 200 Z" fill="#7fb6cc"/><path d="M118 172 Q180 168 244 172" stroke="#cde9f3" stroke-width="1.5" fill="none" opacity="0.7"/>');
+    B.push('<path d="M88 132 L272 132 L272 142 Q180 120 88 142 Z" fill="#9a958a"/>');
+    house(20, 92, 30, 20, '#d9cdb5', '#6b5b8a'); house(300, 88, 34, 22, '#ddd2bb', '#5a4f7a'); house(60, 128, 26, 16, '#d4c7ad', '#6b5b8a');
+    pine(270, 130, 0.9, '#2f5a48'); pine(330, 120, 1.1, '#2f5a48'); pine(12, 125, 1, '#2f5a48');
+    X.push('<rect x="0" y="100" width="360" height="22" fill="#fff" opacity="0.28"/><rect x="0" y="150" width="360" height="18" fill="#fff" opacity="0.22"/>');
+  } else if (idx === 2) {   // コハク港：海と灯台と船
+    ridge(128, 8, '#7a9a6a', 0);
+    B.push('<rect x="0" y="148" width="360" height="52" fill="#2f6f9a"/>' +
+           '<path d="M0 160 q15 -4 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#8cc7e6" stroke-width="1.4" fill="none" opacity="0.6"/>' +
+           '<path d="M0 178 q15 -4 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0" stroke="#8cc7e6" stroke-width="1.4" fill="none" opacity="0.45"/>');
+    B.push('<rect x="0" y="140" width="120" height="10" fill="#8a6a46"/><rect x="100" y="146" width="70" height="5" fill="#7a5a3a"/>');
+    house(6, 140, 26, 26, '#f2c9a0', '#c24f3a'); house(38, 140, 24, 32, '#cfe0ea', '#3a6f9a'); house(68, 140, 28, 22, '#f3e2b0', '#b5653a');
+    B.push('<path d="M300 150 L306 72 L318 72 L324 150 Z" fill="#f4f1ea"/><rect x="303" y="96" width="18" height="8" fill="#c24f3a"/><rect x="302" y="122" width="20" height="8" fill="#c24f3a"/>' +
+           '<rect x="301" y="60" width="22" height="12" fill="#3a3a4a"/><path d="M299 60 L312 48 L325 60 Z" fill="#c24f3a"/>');
+    L.push('<rect x="305" y="62" width="14" height="9" fill="#fff2b0"/><path d="M312 66 L200 40 L200 92 Z" fill="#fff2b0" opacity="0.25"/>');
+    B.push('<path d="M150 158 L190 158 L184 166 L156 166 Z" fill="#6b4a32"/><path d="M168 157 L168 126 L186 154 Z" fill="#f4efe2"/>' +
+           '<path d="M222 168 L252 168 L247 174 L227 174 Z" fill="#7a5a3a"/><path d="M236 167 L236 146 L249 165 Z" fill="#f4e3c2"/>');
+  } else if (idx === 3) {   // ツララ峠：雪山と丸太小屋
+    B.push('<path d="M-10 150 L60 60 L110 120 L170 40 L240 125 L290 70 L370 150 Z" fill="#6d7f9b"/>' +
+           '<path d="M45 80 L60 60 L75 78 L66 74 L58 82 Z M155 60 L170 40 L186 62 L176 58 L168 66 Z M278 86 L290 70 L303 88 L294 84 L287 90 Z" fill="#f4f8ff"/>');
+    B.push('<rect x="0" y="150" width="360" height="50" fill="#e6edf7"/>');
+    house(70, 168, 38, 24, '#8a5a3a', '#f4f8ff'); house(220, 166, 44, 26, '#7a4e33', '#f4f8ff');
+    pine(30, 172, 1.2, '#2f5a5a', 1); pine(140, 170, 1, '#2f5a5a', 1); pine(185, 175, 1.3, '#2f5a5a', 1); pine(300, 172, 1.1, '#2f5a5a', 1); pine(340, 176, 1.3, '#2f5a5a', 1);
+    B.push('<path d="M218 140 l3 8 l3 -8 l3 6 l3 -6 l3 9 l3 -9 l3 7 l3 -7 l3 8 l3 -8 l3 6 l3 -6" stroke="#cfe6ff" stroke-width="1.5" fill="none"/>');
+    var sn = []; for (var i = 0; i < 40; i++) sn.push('<circle cx="' + ((i * 97) % 360) + '" cy="' + ((i * 53) % 190) + '" r="' + (i % 3 ? 1.2 : 1.8) + '" fill="#fff" opacity="0.8"/>');
+    X.push(sn.join(''));
+  } else if (idx === 4) {   // カザミ高原：風車と羊
+    B.push('<ellipse cx="80" cy="50" rx="34" ry="11" fill="#fff" opacity="0.8"/><ellipse cx="250" cy="36" rx="44" ry="12" fill="#fff" opacity="0.7"/>');
+    ridge(132, 9, '#a6cf78', 2); B.push('<rect x="0" y="152" width="360" height="48" fill="#86ba58"/>');
+    [[70, 152, 1], [200, 148, 1.25], [300, 156, 0.9]].forEach(function (w, k) {
+      var x = w[0], y = w[1], s = w[2];
+      B.push('<path d="M' + (x - 7 * s) + ' ' + y + ' L' + (x - 4 * s) + ' ' + (y - 46 * s) + ' L' + (x + 4 * s) + ' ' + (y - 46 * s) + ' L' + (x + 7 * s) + ' ' + y + ' Z" fill="#f2ebe0"/>' +
+             '<g transform="translate(' + x + ' ' + (y - 46 * s) + ')"><g><animateTransform attributeName="transform" type="rotate" from="' + (k * 30) + '" to="' + (k * 30 + 360) + '" dur="' + (9 + k * 3) + 's" repeatCount="indefinite"/>' +
+             '<rect x="-2" y="' + (-30 * s) + '" width="4" height="' + (60 * s) + '" fill="#c9b48a"/><rect x="' + (-30 * s) + '" y="-2" width="' + (60 * s) + '" height="4" fill="#c9b48a"/></g>' +
+             '<circle r="3" fill="#8a6a44"/></g>');
+      L.push('<rect x="' + (x - 2) + '" y="' + (y - 22 * s) + '" width="4" height="5" fill="#ffd27a"/>');
+    });
+    [[120, 178], [140, 184], [250, 176], [330, 186]].forEach(function (q) {
+      B.push('<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="8" ry="5" fill="#fbfbf6"/><circle cx="' + (q[0] + 8) + '" cy="' + (q[1] - 2) + '" r="3" fill="#3a3a3a"/>');
+    });
+  } else if (idx === 5) {   // ホタルの森：大きな木と木の上の家、ホタル
+    for (var t = 0; t < 9; t++) B.push('<path d="M' + (t * 45 - 10) + ' 200 L' + (t * 45 + 12) + ' ' + (70 + (t * 37) % 40) + ' L' + (t * 45 + 34) + ' 200 Z" fill="#244a33"/>');
+    B.push('<rect x="0" y="165" width="360" height="35" fill="#1d3a28"/>');
+    B.push('<rect x="168" y="70" width="24" height="100" fill="#5a3d28"/><circle cx="180" cy="62" r="46" fill="#2f6a42"/><circle cx="148" cy="78" r="26" fill="#2a5f3b"/><circle cx="214" cy="80" r="28" fill="#2a5f3b"/>');
+    house(158, 112, 44, 22, '#9a6a44', '#6b3f2a', 12); B.push('<rect x="154" y="112" width="52" height="4" fill="#5a3d28"/>');
+    [[60, 170], [300, 172], [110, 176]].forEach(function (m) {
+      B.push('<rect x="' + (m[0] - 2) + '" y="' + (m[1] - 8) + '" width="4" height="8" fill="#efe4cf"/><ellipse cx="' + m[0] + '" cy="' + (m[1] - 9) + '" rx="8" ry="5" fill="#c2453a"/>');
+    });
+    var ff = []; for (var f = 0; f < 22; f++) ff.push('<circle cx="' + ((f * 71) % 350 + 5) + '" cy="' + (90 + (f * 37) % 90) + '" r="1.8" fill="#eaff8a"><animate attributeName="opacity" values="0.1;1;0.1" dur="' + (2 + f % 3) + 's" begin="' + (f % 5) * 0.4 + 's" repeatCount="indefinite"/></circle>');
+    L.push(ff.join(''));
+  } else if (idx === 6) {   // スナドケイ砂漠：砂丘とテントと砂時計の塔
+    ridge(130, 10, '#e8b872', 1); ridge(150, 12, '#d9a05b', 2); B.push('<rect x="0" y="168" width="360" height="32" fill="#c98d4a"/>');
+    B.push('<path d="M250 160 L250 70 L300 70 L300 160 Z" fill="#d9b47a"/><path d="M256 76 L294 76 L278 102 L294 128 L256 128 L272 102 Z" fill="#8fc3e0" opacity="0.8"/>' +
+           '<path d="M262 124 L288 124 L275 112 Z" fill="#e8c27a"/><rect x="244" y="62" width="62" height="10" fill="#b8925a"/><rect x="244" y="156" width="62" height="8" fill="#b8925a"/>');
+    B.push('<path d="M40 172 L66 136 L92 172 Z" fill="#c2453a"/><path d="M54 172 L66 136 L78 172 Z" fill="#f2e3c2"/><path d="M110 176 L130 148 L150 176 Z" fill="#3a6f9a"/>');
+    B.push('<ellipse cx="190" cy="178" rx="26" ry="6" fill="#5ab0d6"/><rect x="200" y="140" width="4" height="36" fill="#7a5a3a" transform="rotate(8 202 176)"/>' +
+           '<path d="M206 140 q-16 -4 -24 6 M206 140 q14 -8 24 2 M206 140 q-6 -14 -18 -14 M206 140 q8 -14 20 -10" stroke="#3f8a4a" stroke-width="5" fill="none" stroke-linecap="round"/>');
+    B.push('<rect x="330" y="150" width="7" height="26" rx="3" fill="#4a8a4a"/><rect x="324" y="156" width="5" height="10" rx="2.5" fill="#4a8a4a"/>');
+    L.push('<rect x="64" y="160" width="5" height="6" fill="#ffd27a"/><rect x="271" y="140" width="8" height="8" fill="#ffd27a"/>');
+  } else if (idx === 7) {   // アカツキ火山：赤く光る山と石の家
+    B.push('<path d="M40 175 L150 60 L210 60 L320 175 Z" fill="#5a3a3a"/><path d="M150 60 Q180 52 210 60 L200 70 Q180 64 160 70 Z" fill="#ff6a2a"/>' +
+           '<path d="M172 64 Q168 100 160 130 M190 64 Q196 96 208 120" stroke="#ff7a3a" stroke-width="3" fill="none" opacity="0.9"/>');
+    B.push('<circle cx="170" cy="40" r="14" fill="#6a6070" opacity="0.6"/><circle cx="188" cy="26" r="18" fill="#6a6070" opacity="0.5"/><circle cx="160" cy="16" r="12" fill="#6a6070" opacity="0.4"/>');
+    B.push('<rect x="0" y="168" width="360" height="32" fill="#3a2a2a"/>');
+    house(20, 172, 38, 26, '#6a5a5a', '#3a2a2a'); house(280, 172, 44, 28, '#6a5a5a', '#3a2a2a'); house(80, 176, 28, 18, '#5e5050', '#2e2222');
+    L.push('<path d="M150 60 Q180 52 210 60 L200 70 Q180 64 160 70 Z" fill="#ffb04a" opacity="0.8"/><ellipse cx="180" cy="62" rx="34" ry="12" fill="#ff7a3a" opacity="0.3"/>');
+  } else {                  // 夜明けの塔：雲の上にそびえる塔
+    B.push('<ellipse cx="60" cy="178" rx="90" ry="26" fill="#efe9ff"/><ellipse cx="300" cy="180" rx="100" ry="26" fill="#efe9ff"/><ellipse cx="180" cy="190" rx="140" ry="22" fill="#f7f3ff"/>');
+    B.push('<path d="M156 176 L166 40 L194 40 L204 176 Z" fill="#cfc6e6"/>');
+    for (var r = 0; r < 5; r++) B.push('<rect x="' + (160 + r * 0.8) + '" y="' + (60 + r * 24) + '" width="' + (40 - r * 1.6) + '" height="5" fill="#a89cc8"/>');
+    B.push('<path d="M160 40 L180 14 L200 40 Z" fill="#a89cc8"/><rect x="150" y="172" width="60" height="8" fill="#a89cc8"/>');
+    L.push('<circle cx="180" cy="10" r="16" fill="#ffd34d" opacity="0.35"/><path d="M180 0 L186 10 L180 20 L174 10 Z" fill="#fff2a0"/>' +
+           '<rect x="176" y="80" width="8" height="10" rx="4" fill="#ffd27a"/><rect x="176" y="128" width="8" height="10" rx="4" fill="#ffd27a"/>');
+  }
+  var sky = SKY_[phase] || SKY_.day, sh = SHADE_[phase] || SHADE_.day;
+  var out = ['<svg class="scenesvg" viewBox="0 0 360 200" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">',
+    '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + sky[0] + '"/><stop offset="0.6" stop-color="' + sky[1] + '"/><stop offset="1" stop-color="' + sky[2] + '"/></linearGradient></defs>',
+    '<rect width="360" height="200" fill="url(#' + id + ')"/>'];
+  if (phase === 'night' || phase === 'dawn' || phase === 'dusk') {
+    var st = []; for (var k = 0; k < 30; k++) st.push('<circle cx="' + ((k * 131) % 360) + '" cy="' + ((k * 29) % 90) + '" r="' + (k % 4 ? 0.8 : 1.3) + '" fill="#fff"/>');
+    out.push('<g opacity="' + (phase === 'night' ? 0.9 : 0.35) + '">' + st.join('') + '</g>');
+  }
+  if (phase === 'night') out.push('<circle cx="300" cy="38" r="13" fill="#fff6d6"/><circle cx="306" cy="33" r="12" fill="' + sky[0] + '"/>');
+  else if (phase === 'dawn') out.push('<circle cx="280" cy="112" r="34" fill="#ffd27a" opacity="0.35"/><circle cx="280" cy="112" r="20" fill="#fff0c0"/>');
+  else if (phase === 'day') out.push('<circle cx="300" cy="36" r="18" fill="#fff8dc" opacity="0.9"/>');
+  else out.push('<circle cx="70" cy="110" r="30" fill="#ff9a5c" opacity="0.35"/><circle cx="70" cy="110" r="18" fill="#ffc28a"/>');
+  out.push(B.join(''));
+  if (sh[1]) out.push('<rect width="360" height="200" fill="' + sh[0] + '" opacity="' + sh[1] + '"/>');
+  out.push('<g opacity="' + LIGHT_[phase] + '">' + L.join('') + '</g>');
+  out.push(X.join(''));
+  out.push('</svg>');
+  return out.join('');
+}
+
+// 町の絵＋勇者を重ねた帯（big＝自分の町の大きい絵）
+function sceneBox(g, p, big, uid) {
+  var idx = townOf(p), cls = classOf(p.name), tier = gearOf(idx);
+  var w = (g.world && g.world[idx]) || {};
+  return '<div class="scene' + (big ? ' big' : '') + '">' + sceneHtml(idx, phaseOf(g.now), uid) +
+         '<div class="crew">' + heroHtml(cls, tier, false) + (p.partner ? '<span class="buddy" title="' + esc(p.partner.name) + '">' + esc(p.partner.icon) + '</span>' : '') + '</div>' +
+         '<div class="place">📍 ' + esc(w.name || '') + (p.adv && p.adv.cur ? '<small>滞在 ' + p.adv.cur.days + '日目</small>' : '') + '</div></div>';
+}
+
+// 守り人のひとこと
+function guardTalk(p) {
+  var c = p.adv.cur;
+  if (!c.trial) return '<div class="talk"><b>塔の扉</b>「3人のかけら8つがそろった朝、扉は開く……」</div>';
+  if (!c.passed) return '<div class="talk"><b>' + esc(c.guard) + '</b>「わしの試練は<b>' + esc(c.trial) + '</b>じゃ。いま ' + c.now + ' / ' + c.need + '。」</div>';
+  return '<div class="talk"><b>' + esc(c.guard) + '</b>「よくやった、' + esc(c.shard) + 'を持っていけ。次の町への道は Lv' + c.nextLv + ' で開く。あと' + c.toNext + '点じゃ。」</div>';
+}
+
+// 自分の町（冒険のいちばん上）
+function renderMyTown(g) {
+  var name = ME || g.players[0].name, p = findPlayer(g, name);
+  if (!p || !p.adv) return '';
+  var cls = classOf(name), tier = gearOf(townOf(p));
+  return '<div class="card town">' + sceneBox(g, p, true, 'me') +
+    '<div class="who-row"><b>' + esc(name) + '</b><span class="pill">' + esc(cls.name) + '</span><span class="pill">' + esc(GEAR[tier].name) + '</span>' +
+    '<span class="lv">Lv' + (p.lv ? p.lv.level : '') + '</span>' +
+    (ME ? '<button class="mini-btn" data-act="cls">姿を変える</button>' : '<button class="mini-btn" data-act="pick">自分を選ぶ</button>') + '</div>' +
+    guardTalk(p) + '</div>';
+}
+
+// ===== 第2弾：合言葉・ログインボーナス・バッグ・相棒（2026-12-11） =====
+// 合言葉は URL の ?k=… か、選ぶ画面で入れたもの。この携帯に覚えておく。中身は画面に出さない。
+var KEY_LS = 'asakatsu-key';
+var CAN_KEY = /^https?:/.test(DATA_URL);   // GitHub Pages 版だけ（Apps Script 版は見るだけ）
+var BADKEY_LS = 'asakatsu-badkeys';   // 「使えない」と言われた合言葉（古いアイコンのURLに残っていても使わない）
+// どの合言葉を使うか：URLの合言葉（使えないと分かっているものは除く）→ この携帯に覚えた合言葉
+function pickKey_(search, stored, bad) {
+  var ok = function (v) { return /^[A-Za-z0-9]{12,40}$/.test(v || ''); };
+  var m = String(search || '').match(/[?&]k=([A-Za-z0-9]{12,40})(?:&|$)/);
+  var fromUrl = m && (bad || []).indexOf(m[1]) < 0 ? m[1] : '';
+  if (fromUrl) return { key: fromUrl, save: fromUrl !== stored };
+  return { key: ok(stored) ? stored : '', save: false };
+}
+function badKeys() { try { return JSON.parse(lsGet(BADKEY_LS) || '[]'); } catch (e) { return []; } }
+var KEY = (function () {
+  if (!CAN_KEY) return '';
+  var r = pickKey_(location.search, lsGet(KEY_LS) || '', badKeys());
+  if (r.save) lsSet(KEY_LS, r.key);
+  return r.key;
+})();
+var CAN_ACT = CAN_KEY && !!KEY;
+var LOCKED = false;      // 合言葉で本人と分かったとき true
+var LOGIN_GOT = null;    // 開いたときに受け取ったログインボーナス
+function itemOf(id) {
+  var L = (DATA && DATA.itemInfo) || [];
+  for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i];
+  return { id: id, icon: '🎁', name: id, desc: '' };
+}
+function toast(msg) {
+  var t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(function () { t.remove(); }, 4500);
+}
+function forgetKey() {
+  var b = badKeys(); if (KEY && b.indexOf(KEY) < 0) { b.push(KEY); lsSet(BADKEY_LS, JSON.stringify(b.slice(-10))); }
+  if (lsGet(KEY_LS) === KEY) lsSet(KEY_LS, '');
+  KEY = ''; CAN_ACT = false;
+}
+// 時間切れ付きの通信（Apps Script が止まっても「保存中」のままにしない）
+function fetchT(url, ms) {
+  var c = window.AbortController ? new AbortController() : null;
+  var t = setTimeout(function () { if (c) c.abort(); }, ms || 20000);
+  return fetch(url, c ? { signal: c.signal } : {}).then(function (r) { clearTimeout(t); if (!r.ok) throw new Error('通信 ' + r.status); return r.json(); },
+    function (e) { clearTimeout(t); throw (e && e.name === 'AbortError') ? new Error('時間切れ') : e; });
+}
+function busyOn() { var b = document.createElement('div'); b.className = 'busy'; b.innerHTML = '<span>⏳ 通信中……</span>'; document.body.appendChild(b); return b; }
+// 最新のデータを読み直して描き直す（done があれば読み直したあとに呼ぶ）
+function freshData(done, quiet) {
+  var busy = quiet ? null : busyOn();
+  fetchT(DATA_URL + '?json=1' + (KEY ? '&k=' + encodeURIComponent(KEY) : ''))
+    .then(function (d) {
+      if (busy) busy.remove();
+      if (d.error) { if (!quiet) toast('⚠️ ' + d.error); return; }
+      DATA = d; applyMe(d); redraw();
+      if (done) done();
+    })
+    .catch(function (e) { if (busy) busy.remove(); if (!quiet) toast('⚠️ 通信できませんでした（' + e.message + '）。少し待ってもう一度'); });
+}
+// 合言葉のある人の操作（受け取り・使う・姿と相棒）。終わったら新しいデータで描き直す
+function act(q, done) {
+  if (!CAN_ACT) { toast('合言葉付きのURLから開いたときだけできる'); return; }
+  var busy = busyOn();
+  fetchT(DATA_URL + '?' + q + '&k=' + encodeURIComponent(KEY))
+    .then(function (res) {
+      busy.remove();
+      if (res.error) {
+        toast('⚠️ ' + res.error);
+        if (res.keyBad) { forgetKey(); redraw(); } else freshData(null, true);   // 画面が古いままにならないよう、黙って読み直す
+        return;
+      }
+      applyMe(res.data); DATA = res.data; redraw();
+      if (done) done(res);
+    })
+    .catch(function (e) { busy.remove(); toast('⚠️ 通信できませんでした（' + e.message + '）。保存できたかは、開き直すと分かる'); });
+}
+function applyMe(d) { if (d && d.me) { ME = d.me; LOCKED = true; lsSet(ME_KEY, ME); } }
+
+// ログインボーナスのスタンプ（7日で1周）
+function stampsHtml(g, p) {
+  var it = p.items, filled = it.days % 7;
+  if (filled === 0 && it.days > 0 && it.loginToday) filled = 7;   // ちょうど7日目を受け取った日は全部埋まって見せる
+  return '<div class="stamps">' + (g.loginCycle || []).map(function (id, i) {
+    var x = itemOf(id), on = i < filled;
+    return '<div class="stamp' + (on ? ' on' : '') + (on && it.loginToday && i === filled - 1 ? ' today' : '') + '">' + esc(x.icon) + '<small>' + (i + 1) + '日目</small></div>';
+  }).join('') + '</div>';
+}
+function renderBag(g, p) {
+  var it = p.items; if (!it || !g.itemInfo) return '';
+  var mine = LOCKED && CAN_ACT && p.name === ME;
+  var h = ['<div class="region">🎒 バッグ</div>'];
+  h.push('<div class="muted">ログインボーナス：通算 <b>' + it.days + '日</b> ・ ' +
+         (it.loginToday ? '今日の分は受け取り済み' : (p.name === ME ? '今日の分はまだ（自分のURLから開くともらえる）' : '今日はまだ開いていない')) + '</div>');
+  h.push(stampsHtml(g, p));
+  h.push('<div class="bag">');
+  g.itemInfo.forEach(function (x) {
+    var n = it.bag[x.id] || 0, using = it.usedTarget && it.usedTarget[x.id];
+    var right = '×' + n;
+    if (using) right += '<span class="using">使用中</span>';
+    else if (mine && n > 0) right += '<button class="mini-btn" data-use="' + x.id + '">使う</button>';
+    h.push('<div class="it' + (n || using ? '' : ' zero') + '"><span class="ic">' + esc(x.icon) + '</span><div><div class="nm">' + esc(x.name) + '</div><div class="ds">' + esc(x.desc) + '</div></div>' +
+           '<div class="cnt">' + right + '</div></div>');
+  });
+  h.push('</div>');
+  if (mine) h.push('<div class="hint">使うと <b>' + md(it.target) + 'の夜 → ' + md(nextDay(it.target)) + 'の朝</b> の出会いに効く。1つの夜に同じアイテムは1つまで。ポイントには影響しない。</div>');
+  else if (p.name === ME) h.push('<div class="hint">受け取り・使うのは、自分の合言葉付きURLから開いたときだけ。</div>');
+  return h.join('');
+}
+function renderPartner(p, mons) {
+  var mine = LOCKED && CAN_ACT && p.name === ME;
+  var h = '<div class="region">🐾 相棒</div>';
+  h += p.partner ? '<div class="partner-now"><span class="ic">' + esc(p.partner.icon) + '</span><div><b>' + esc(p.partner.name) + '</b><div class="muted">町の絵で、勇者のとなりにいる</div></div></div>'
+                 : '<div class="muted">まだいない。' + (mine ? '出会ったヨアケモノから1匹選べる。' : '') + '</div>';
+  if (mine && mons.length) h += '<button class="mini-btn" style="margin:8px 0 0" data-act="partner">' + (p.partner ? '相棒を変える' : '相棒を選ぶ') + '</button>';
+  return h;
+}
+function showPartnerPicker() {
+  var p = findPlayer(DATA, ME); if (!p || !p.adv) return;
+  var mons = [];
+  p.adv.dex.forEach(function (r) { if (r.reached) r.entries.forEach(function (e) { if (e.count && e.id) mons.push(e); }); });
+  if (p.adv.special) mons.push(p.adv.special);
+  var box = document.createElement('div'); box.className = 'pick';
+  var h = '<div class="pk-in"><h3>相棒を選ぶ</h3><div class="muted">選んだ子は、3人全員の画面で勇者のとなりにいる。</div><div class="boxgrid">';
+  mons.forEach(function (e) {
+    h += '<button class="bx' + (p.partner && p.partner.id === e.id ? ' buddy-on' : '') + '" data-partner="' + esc(e.id) + '" style="font-family:inherit;color:inherit;cursor:pointer">' +
+         '<span class="ic">' + esc(e.icon) + '</span><div class="bn">' + esc(e.name) + '</div></button>';
+  });
+  h += '</div><button class="mini-btn" style="margin:14px auto 0;display:block" data-partner="">相棒なしにする</button>' +
+       '<button class="mini-btn" style="margin:10px auto 0;display:block" data-close="1">やめる</button></div>';
+  box.innerHTML = h;
+  box.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-partner]'), c = ev.target.closest('[data-close]');
+    if (c) { box.remove(); return; }
+    if (!b) return;
+    box.remove();
+    act('act=set&partner=' + encodeURIComponent(b.getAttribute('data-partner')), function (res) {
+      var q = findPlayer(res.data, ME);
+      toast(q && q.partner ? q.partner.icon + ' ' + q.partner.name + 'が相棒になった！' : '相棒なしにした');
+    });
+  });
+  document.body.appendChild(box);
+}
+function useItem(id) {
+  // 開きっぱなしの画面だと「効く夜」が古いことがあるので、確かめる前に最新を読み直す
+  freshData(function () {
+    var p = findPlayer(DATA, ME), x = itemOf(id); if (!p) return;
+    if (!(p.items.bag[id] > 0) || p.items.usedTarget[id]) { toast('最新の状態では、' + x.name + 'はもう使えなかった'); return; }
+    if (!window.confirm(x.icon + ' ' + x.name + 'を使う？\n' + md(p.items.target) + 'の夜 → ' + md(nextDay(p.items.target)) + 'の朝に効く\n（使ったら取り消せない）')) return;
+    act('act=use&item=' + encodeURIComponent(id), function (res) {
+      var n = res.used ? res.used.night : p.items.target;   // 実際に効く夜はサーバーが決めたもの
+      toast(x.icon + ' ' + x.name + 'を使った！ ' + md(n) + 'の夜 → ' + md(nextDay(n)) + 'の朝に効く');
+    });
+  });
+}
+function showLogin(got) {
+  var x = itemOf(got.item), p = findPlayer(DATA, ME);
+  var box = document.createElement('div'); box.className = 'pick';
+  box.innerHTML = '<div class="pk-in"><h3>🎁 ログインボーナス</h3><div class="muted">通算 ' + got.n + '日目</div>' +
+    '<div class="lb-ic">' + esc(x.icon) + '</div><div><b>' + esc(x.name) + '</b> を手に入れた！</div><div class="muted" style="margin-top:4px">' + esc(x.desc) + '</div>' +
+    (p ? stampsHtml(DATA, p) : '') +
+    '<div class="muted">寝る前に使うと、次の朝の出会いに効く。バッグは下のメニュー「📦 倉庫」。</div>' +
+    '<button class="mini-btn" style="margin:14px auto 0;display:block;padding:8px 22px;font-size:14px">バッグに入れる</button></div>';
+  box.addEventListener('click', function (ev) { if (ev.target.closest('button')) box.remove(); });
+  document.body.appendChild(box);
+}
+
+// 倉庫：その人が出会ったヨアケモノ・かけら・バッグ
+function renderBox(g) {
+  var name = BOX_VIEW || ME || g.players[0].name, p = findPlayer(g, name) || g.players[0];
+  var a = p.adv, h = [];
+  h.push('<div class="card"><h2>📦 ' + esc(p.name) + 'の倉庫</h2><div class="box-tabs">');
+  g.players.forEach(function (q) { h.push('<button class="mini-btn' + (q.name === p.name ? ' on' : '') + '" data-box="' + esc(q.name) + '">' + esc(q.name) + '</button>'); });
+  h.push('</div>');
+  var mons = [], total = 0;
+  a.dex.forEach(function (r) { if (r.reached) r.entries.forEach(function (e) { if (e.count) { mons.push(e); total += e.count; } }); });
+  if (a.special) { mons.push({ icon: a.special.icon, name: a.special.name, count: a.special.count, rare: true, desc: a.special.desc }); total += a.special.count; }
+  h.push('<div class="stats"><div class="stat"><b>' + mons.length + '</b><span>ヨアケモノの種類</span></div>' +
+         '<div class="stat"><b>' + total + '</b><span>出会った回数</span></div>' +
+         '<div class="stat"><b>' + a.shardCount + '<small>/8</small></b><span>陽のかけら</span></div></div>');
+  h.push('<div class="region">🐾 ヨアケモノ</div>');
+  if (!mons.length) h.push('<div class="muted">まだ出会っていない。起床⭕の朝に、最初の1匹が来る。</div>');
+  else {
+    h.push('<div class="boxgrid">');
+    mons.forEach(function (e) {
+      h.push('<div class="bx' + (e.rare ? ' rare' : '') + (p.partner && p.partner.id === e.id ? ' buddy-on' : '') + '"><span class="ic">' + esc(e.icon) + '</span><div class="bn">' + esc(e.name) + '</div>' +
+             '<div class="bc">×' + e.count + (e.rare ? ' <span class="stars r">★</span>' : '') + '</div></div>');
+    });
+    h.push('</div>');
+  }
+  h.push('<div class="region">💎 陽のかけら</div><div class="gems">');
+  a.shards.forEach(function (s, i) {
+    h.push('<div class="gem' + (s.got ? ' on' : '') + '"><span>◆</span><small>' + (s.got ? esc(s.name) : '？？？') + '</small></div>');
+  });
+  h.push('</div>');
+  h.push(renderBag(g, p));
+  h.push(renderPartner(p, mons));
+  h.push('</div>');
+  return h.join('');
+}
+
+function keyForm(msg) {
+  if (!CAN_KEY) return '';
+  return '<div class="keyform"><div class="muted">' + esc(msg) + '</div>' +
+         '<input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="合言葉" class="keyin"> <button class="mini-btn" data-keyset="1">決定</button></div>';
+}
+// 自分を選ぶ → 勇者の姿を選ぶ
+function showPicker(step) {
+  var g = DATA; if (!g || !g.players || !g.players.length) return;
+  var old = document.querySelector('.pick'); if (old) old.remove();
+  var box = document.createElement('div');
+  box.className = 'pick';
+  function drawWho() {
+    var h = '<div class="pk-in"><h3>あなたは誰？</h3><div class="muted">この携帯で遊ぶ人を選んでね。あとから左上の 👤 で変えられる。</div>';
+    g.players.forEach(function (p, i) {
+      h += '<button class="pk" data-pick="' + esc(p.name) + '">' + sceneBox(g, p, false, 'pk' + i) + '<span class="pk-nm">' + esc(p.name) + '</span></button>';
+    });
+    h += keyForm('合言葉をもらった人は、そのURLから開くか、ここに入れる（ログインボーナス・アイテム・相棒が使えるようになる）');
+    box.innerHTML = h + '</div>';
+  }
+  function drawCls() {
+    var p = findPlayer(g, ME), tier = gearOf(townOf(p)), cur = classOf(ME).id;
+    var h = '<div class="pk-in"><h3>' + esc(ME) + 'の勇者の姿</h3><div class="muted">職業を選んでね。装備は町を進むほど良くなる（いま：' + esc(GEAR[tier].name) + '）。</div><div class="cls-grid">';
+    CLASSES.forEach(function (c) {
+      h += '<button class="cls' + (c.id === cur ? ' on' : '') + '" data-cls="' + c.id + '">' + heroHtml(c, tier, true) + '<span>' + esc(c.name) + '</span></button>';
+    });
+    box.innerHTML = h + '</div><div class="muted" style="margin-top:10px">' + (LOCKED ? '選んだ姿は、3人全員の画面に出る。' :
+      '※ 今は選んだ姿がこの携帯だけに出る。自分の合言葉付きURLから開くと、全員の画面にそろう。') + '</div>' +
+      (LOCKED ? keyForm('新しい合言葉をもらったときは、ここに入れる') : '') + '</div>';
+  }
+  box.addEventListener('click', function (ev) {
+    var w = ev.target.closest('[data-pick]'), c = ev.target.closest('[data-cls]'), ks = ev.target.closest('[data-keyset]');
+    if (ks) {
+      var v = (box.querySelector('.keyin').value || '').trim();
+      if (!/^[A-Za-z0-9]{12,40}$/.test(v)) { toast('合言葉の形がちがうみたい。もらったURLの「k=」のあとの文字を入れてね'); return; }
+      lsSet(KEY_LS, v);
+      var b = badKeys().filter(function (x) { return x !== v; }); lsSet(BADKEY_LS, JSON.stringify(b));
+      location.replace(location.pathname);   // URLに残っている古い合言葉を外して開き直す
+      return;
+    }
+    if (w) { ME = w.getAttribute('data-pick'); lsSet(ME_KEY, ME); BOX_VIEW = null; drawCls(); }
+    else if (c) {
+      var cid = c.getAttribute('data-cls');
+      box.remove();
+      if (LOCKED && CAN_ACT) act('act=set&cls=' + encodeURIComponent(cid), function () { toast('姿を変えた。3人全員の画面に出るよ'); });
+      else { lsSet(CLS_KEY + ME, cid); redraw(); }
+    }
+  });
+  if ((step === 'cls' || LOCKED) && ME) drawCls(); else drawWho();   // 合言葉で本人と分かっていたら、人は選べない
+  document.body.appendChild(box);
+}
+// 今のタブのまま描き直す
+function redraw() {
+  var on = document.querySelector('.tab.on'), tab = on ? on.getAttribute('data-tab') : 'adv';
+  document.getElementById('app').innerHTML = render(DATA);
+  showTab(tab);
+}
+
 function renderAdventure(g) {
-  var h = [];
+  var h = [renderMyTown(g)];
   h.push('<div class="card adv"><h2>🗺️ アケボノ諸島 <small>起きた人だけが冒険できる</small></h2>');
   h.push('<div class="muted">夜の王が太陽を8つのかけらに砕いた。町の守り人の試練をこえて、かけらを集めよう。</div>' +
          '<button class="replay" data-act="prologue">📜 物語のはじまりをもう一度見る</button>');
   // 出会い（夜は影、朝に正体）
-  g.players.forEach(function (p) {
+  var order = g.players.slice().sort(function (x, y) { return (y.name === ME) - (x.name === ME); });   // 自分を先頭に
+  order.forEach(function (p, pi) {
     var a = p.adv, t = a.tonight, town = (g.world[t.town] || {}).name || '';
     var morning = md(nextDay(t.date));
-    h.push('<div class="enc"><div class="avatar sm">' + esc(p.name.charAt(0)) + '</div><div class="enc-body"><div class="nm">' + esc(p.name) + '</div>');
+    h.push('<div class="enc">' + sceneBox(g, p, false, 'e' + pi) + '<div class="enc-body"><div class="nm">' + esc(p.name) + (p.name === ME ? '（あなた）' : '') + '</div>');
     if (t.state === 'teaser') {
       h.push('<div class="muted">' + morning + 'の朝、' + esc(town) + 'のあたりで何かの気配……</div><div class="mons">');
       t.slots.forEach(function (s) { h.push(monCard(s, 'shadow')); });
       h.push('</div>');
+      if (t.items && t.items.length) h.push('<div class="event">' + t.items.map(function (id) { var x = itemOf(id); return x.icon + ' ' + esc(x.name); }).join('・') + ' を使っている</div>');
       if (t.bedState === 'wait') h.push('<div class="hint">🌙 おやすみ⭕なら、もう1匹の気配が出る</div>');
       if (t.special) h.push('<div class="event">✨ 元日の朝、空のむこうに特別な光の気配……</div>');
-      h.push('<div class="hint">☀️ 起床⭕で正体が分かる。寝坊すると逃げてしまう。全員が起床⭕の朝は、光に誘われてレアがもう1匹来ることも</div>');
+      h.push('<div class="hint">☀️ ' + (t.slots.length && t.slots[0].lit ? '起床⭕で出会える。' : '起床⭕で正体が分かる。') + '寝坊すると逃げてしまう。全員が起床⭕の朝は、光に誘われてレアがもう1匹来ることも</div>');
     } else if (t.state === 'met') {
       h.push('<div class="muted">☀️ ' + morning + 'の朝の出会い</div><div class="mons">');
       t.slots.forEach(function (s) { h.push(monCard(s, 'met')); });
@@ -374,7 +999,9 @@ function render(g) {
   var opened = false;
   function sec(id) { h.push((opened ? '</section>' : '') + '<section class="tab" data-tab="' + id + '">'); opened = true; }
   var mon = +g.month.slice(5, 7);
-  h.push('<header' + (g.world ? ' class="has-btns"' : '') + '>' + (g.world ? '<div class="hd-btns"><button class="story-btn" data-act="tutorial">❓ 遊び方</button>' +
+  var hasWorld = g.world && g.players.length && g.players[0].adv;
+  if (hasWorld) { try { h.push('<div class="bgscene">' + sceneHtml(townOf(findPlayer(g, ME) || g.players[0]), phaseOf(g.now), 'bg') + '</div>'); } catch (e) { /* 背景が描けなくても画面は出す */ } }
+  h.push('<header' + (g.world ? ' class="has-btns"' : '') + '>' + (g.world ? (hasWorld ? '<div class="hd-left"><button class="story-btn" data-act="pick">👤 ' + (ME ? esc(ME) : '自分を選ぶ') + '</button></div>' : '') + '<div class="hd-btns"><button class="story-btn" data-act="tutorial">❓ 遊び方</button>' +
                                 '<button class="story-btn" data-act="prologue">📜 物語</button></div>' : '') + '<div class="logo"><img class="hero" src="' + HERO_ICON + '" alt=""> <span class="tx">朝活クエスト</span></div>' +
          '<div class="sub">' + mon + '月のシーズン ・ ' + esc(g.now) + ' 時点</div></header>');
 
@@ -390,7 +1017,7 @@ function render(g) {
   // 冒険（アケボノ諸島）と図鑑。ここで何か起きても、ほかの欄は出す
   if (g.world && g.players.length && g.players[0].adv) {
     var advHtml, dexHtml;
-    try { advHtml = renderAdventure(g); dexHtml = renderDex(g); }
+    try { advHtml = renderAdventure(g); dexHtml = renderBox(g) + renderDex(g); }
     catch (e) { ADV_FAILED = true; advHtml = dexHtml = '<div class="card muted">冒険の欄を表示できませんでした（' + esc(e.message) + '）</div>'; }
     sec('adv'); h.push(advHtml);
     sec('dex'); h.push(dexHtml);
@@ -521,7 +1148,7 @@ function render(g) {
 
   // 下のメニュー（冒険が出せないときは、冒険と図鑑のボタンを出さない）
   var hasAdv = s_hasTab(h, 'adv');
-  var items = [['adv', '🗺️', '冒険'], ['dex', '📖', '図鑑'], ['home', '🏠', '今日'], ['stats', '🏆', '成績'], ['prize', '🎁', '景品']];
+  var items = [['adv', '🗺️', '冒険'], ['dex', '📦', '倉庫'], ['home', '🏠', '今日'], ['stats', '🏆', '成績'], ['prize', '🎁', '景品']];
   h.push('<nav class="bnav"><div class="in">' + items.filter(function (x) { return hasAdv || (x[0] !== 'adv' && x[0] !== 'dex'); })
     .map(function (x) { return '<button data-tab-btn="' + x[0] + '"><span class="ic">' + x[1] + '</span>' + x[2] + '</button>'; }).join('') + '</div></nav>');
   return h.join('');
@@ -580,7 +1207,7 @@ function showPrologue(names) {
   var story = box.querySelector('.story'), dots = box.querySelector('.dots'), tap = box.querySelector('.tap');
   dots.innerHTML = PROLOGUE.map(function () { return '<i></i>'; }).join('');
   var idx = -1, busyUntil = 0;
-  function close() { proMark(); box.remove(); if (!tutSeen()) { try { showTutorial(); } catch (e) { /* 出なくても画面は使える */ } } }
+  function close() { proMark(); box.remove(); if (!tutSeen()) { try { showTutorial(); } catch (e) { /* 出なくても画面は使える */ } } else if (!ME) showPicker('who'); }
   function show(n) {
     idx = n;
     var sc = PROLOGUE[n];
@@ -643,6 +1270,9 @@ function tutorialCards() {
       b: '町には、夜の王から太陽のかけらを守る<b>守り人</b>がいる。<br><b>守り人の試練</b>をこえて、<b>レベル</b>も足りていれば、かけらをもらって次の町へ。<br>' +
          '8つのかけらを集めたら、<b>夜明けの塔</b>へ。塔の扉は、3人のかけらがそろった朝に開く……らしい。' +
          '<div class="tip">💡 今の試練と進み具合は、冒険の欄の自分のところに出る。</div>' },
+    { i: '🎒', t: 'バッグと相棒',
+      b: 'アプリを開いた日は<b>ログインボーナス</b>（1日1回・朝4時で日がかわる）。<br>🔦ランタン・🍞朝のパン・🍯あまいミツは、<b>寝る前に使う</b>と次の朝の出会いに効く。<br>出会ったヨアケモノから1匹、<b>相棒</b>を選べる。' +
+         '<div class="tip">💡 使ったあとに寝坊すると、その夜のアイテムはむだになる。アイテムは冒険だけに効き、ポイントには影響しない。受け取り・使う・相棒は、<b>自分の合言葉付きURL</b>から開いたときだけ。バッグは「📦 倉庫」。</div>' },
     { i: '🤝', t: '仲間と進む',
       b: '<b>全員が起床<span class="ok">⭕</span>の朝</b>は、光が強くなる。<br>・全員に＋' + R.bonus + '点<br>・光に誘われて、レアがもう1匹来ることも<br>・<b>チームの挑戦</b>が1日すすむ' +
          '<div class="tip">💡 自分が起きるだけでなく、仲間を起こすのも作戦のうち。</div>' }
@@ -658,7 +1288,7 @@ function showTutorial() {
   document.body.appendChild(box);
   var card = box.querySelector('.tcard'), next = box.querySelector('.next'), step = box.querySelector('.step'), dots = box.querySelector('.dots');
   var idx = 0;
-  function close() { tutMark(); box.remove(); }
+  function close() { tutMark(); box.remove(); if (!ME && DATA && DATA.world) showPicker('who'); }   // 遊び方の次は「自分を選ぶ」
   function show(n) {
     idx = n;
     var c = cards[n];
@@ -679,16 +1309,34 @@ document.addEventListener('click', function (ev) {
   if (b) showPrologue(playerNames());
   var t = ev.target.closest && ev.target.closest('[data-act="tutorial"]');
   if (t) showTutorial();
+  var k = ev.target.closest && ev.target.closest('[data-act="pick"],[data-act="cls"]');
+  if (k) showPicker(k.getAttribute('data-act') === 'cls' ? 'cls' : 'who');
+  var bx = ev.target.closest && ev.target.closest('[data-box]');
+  if (bx) { BOX_VIEW = bx.getAttribute('data-box'); redraw(); }
+  var us = ev.target.closest && ev.target.closest('[data-use]');
+  if (us) useItem(us.getAttribute('data-use'));
+  var pt = ev.target.closest && ev.target.closest('[data-act="partner"]');
+  if (pt) showPartnerPicker();
 });
 
+var START_NOTE = '';   // 開いたときに一言出すお知らせ
 function start() {
 try {
   if (DATA.error) throw new Error(DATA.error);
+  ME = DATA.players ? meOf(DATA) : null;   // この携帯で前に選んだ「自分」
+  applyMe(DATA);                            // 合言葉で分かった本人（こちらが優先）
   document.getElementById('app').innerHTML = render(DATA);
   showTab(ADV_FAILED ? 'home' : 'adv');   // 開いたら冒険から（冒険が出せないとき・描けなかったときは「今日」）
   // はじめて開いたときだけ物語を流す（この端末で一度見たら、次からは出さない）
+  var other = true;
   if (DATA.world && !proSeen()) { try { showPrologue(playerNames()); } catch (e2) { /* 物語が出なくても画面は使える */ } }
   else if (DATA.world && !tutSeen()) { try { showTutorial(); } catch (e3) { /* 遊び方が出なくても画面は使える */ } }
+  else if (DATA.world && !ME) { try { showPicker('who'); } catch (e4) { /* 選べなくても画面は使える */ } }
+  else other = false;
+  if (LOGIN_GOT) {   // 物語などが出ているときは、ひとことだけ出す（アイテムはもうバッグに入っている）
+    try { if (other) { var lx = itemOf(LOGIN_GOT.item); toast('🎁 ログインボーナス：' + lx.icon + ' ' + lx.name + '（倉庫のバッグへ）'); } else showLogin(LOGIN_GOT); } catch (e5) { /* 出なくてもバッグには入っている */ }
+  }
+  if (START_NOTE) toast(START_NOTE);
 } catch (e) {
   document.getElementById('app').innerHTML = '<div class="err">読み込みに失敗しました：' + esc(e.message) + '</div>';
 }
@@ -697,7 +1345,14 @@ if (DATA) start();
 else {
   // GitHub Pages 版：開いてから記録を受け取る
   document.getElementById('app').innerHTML = '<div class="loading">☀️ 記録を読み込み中……</div>';
-  fetch(DATA_URL + '?json=1').then(function (r) { if (!r.ok) throw new Error('通信 ' + r.status); return r.json(); })
+  var loadJson = function () { return fetchT(DATA_URL + '?json=1' + (KEY ? '&k=' + encodeURIComponent(KEY) : '')); };
+  // 合言葉があれば「開いた」を記録してログインボーナスを受け取る（その日2回目からは何も増えない）。だめなら見るだけで開く
+  (CAN_ACT ? fetchT(DATA_URL + '?act=login&k=' + encodeURIComponent(KEY)).then(function (res) {
+      if (res.ok && res.data) { LOGIN_GOT = res.got || null; return res.data; }
+      if (res.keyBad) { forgetKey(); START_NOTE = '⚠️ 合言葉が使えませんでした。管理人に新しいURLをもらってください'; }
+      else START_NOTE = '⚠️ ログインボーナスを受け取れませんでした（' + (res.error || '') + '）。あとで開き直すと受け取れる';
+      return loadJson();
+    }, function (e) { START_NOTE = '⚠️ ログインボーナスを受け取れませんでした。あとで開き直すと受け取れる'; return loadJson(); }) : loadJson())
     .then(function (d) { DATA = d; start(); })
     .catch(function (e) {
       document.getElementById('app').innerHTML = '<div class="err">記録を読み込めませんでした（' + esc(e.message) + '）。少し待って開き直してください。</div>';
