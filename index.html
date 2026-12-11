@@ -75,6 +75,38 @@
   .day.part { background: rgba(255,179,71,0.18); color: var(--text); }
   .day.now { outline: 2px solid #a78bfa; }
   .day.future { opacity: 0.35; }
+  /* やること（2026-12-11） */
+  .todo h2 small { margin-left: auto; }
+  .todo-next { margin: 4px 0 10px; padding: 12px 14px; border-radius: 14px; border: 2px solid #ffd34d; background: rgba(255,211,77,0.12); }
+  .todo-next .s { font-size: 12px; color: #ffe6a0; }
+  .todo-next .t { font-size: 18px; font-weight: 800; color: #ffd34d; margin: 2px 0; }
+  .todo-next.done { border-color: var(--ok); background: rgba(74,222,128,0.12); }
+  .todo-next.done .t { color: #bbf7d0; font-size: 16px; }
+  .todo-next.over { border-color: rgba(255,255,255,0.25); background: rgba(255,255,255,0.06); }
+  .todo-next.over .t { color: var(--text); font-size: 15px; }
+  .todo-next.over .s { color: var(--sub); }
+  .todo-next .mini-btn, .mrow .mini-btn.go, .exp .mini-btn.go { margin: 8px 0 0; }
+  .mini-btn.go { margin-left: 0; display: inline-block; }
+  .todo-prev { font-size: 13px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .mrow { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .mrow .mi { flex: none; width: 22px; text-align: center; font-size: 16px; }
+  .mrow .mb { flex: 1; min-width: 0; }
+  .mrow .mt { font-weight: 700; font-size: 14px; }
+  .mrow .ms { font-size: 12px; color: var(--sub); line-height: 1.55; margin-top: 2px; }
+  .mrow .ms b { color: var(--text); }
+  .mrow.fin .mt { color: var(--sub); }
+  .mrow.now { margin: 4px 0 8px; padding: 12px; border: 2px solid #ffd34d; border-radius: 14px; background: rgba(255,211,77,0.12); }
+  .mrow.now + .mrow { border-top: none; }
+  .mrow.now .mt { color: #ffd34d; font-size: 17px; font-weight: 800; }
+  .mrow.now .ms { color: #ffe6a0; font-size: 13px; }
+  .nowlab { font-size: 11px; color: #ffe6a0; font-weight: 700; }
+  .todo-items { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .ti1 { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 10px; background: rgba(255,255,255,0.07); font-size: 13px; cursor: pointer; }
+  .ti1 .mini-btn { margin-left: 4px; }
+  .ti1 .using { display: inline; margin: 0; }
+  .mate-line { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 14px; border-top: 1px solid var(--line); }
+  .mate-line:first-of-type { border-top: none; }
+  .cont { display: grid; gap: 8px; font-size: 13px; }
   .tonight { display: grid; grid-template-columns: 1fr auto auto; gap: 8px 14px; align-items: center; font-size: 14px; }
   .tonight .h { color: var(--sub); font-size: 12px; text-align: center; }
   .st { text-align: center; font-size: 18px; min-width: 40px; }
@@ -996,13 +1028,8 @@ function exploreHtml(g, p) {
       ? 'は ' + esc(C.icon) + esc(C.name) + 'にいる。起床を報告すると帰ってくる。'
       : 'は ' + esc(C.icon) + esc(C.name) + 'へ出かけた。' + md(nextDay(E.target)) + 'の朝、起床⭕で帰ってくる。') + '</div>');
   }
-  if (can) {
-    h.push('<div class="exp-btns">' + E.options.map(function (o) {
-      return '<button class="exp-btn' + (E.chosen === o.dest ? ' on' : '') + '" data-explore="' + esc(o.dest) + '">' + esc(o.btn) + (E.chosen === o.dest ? ' ✓' : '') + '</button>';
-    }).join('') + '</div>');
-    if (!E.chosen) h.push('<div class="hint">' + pnOf(p.partner) + 'を送り出す' + (p.partner ? '' : '（相棒がいないので、勇者がひとりで行く）') + '。' + md(nextDay(E.target)) + 'の朝、起床⭕で帰ってくる。</div>');
-    else h.push('<div class="hint">起床を報告するまでなら、行き先を変えられる。</div>');
-  } else if (mine) h.push('<div class="hint">自分の合言葉付きURLから開くと、行き先を選べる。</div>');
+  // 行き先のボタンは「やること」タブだけに置く（2026-12-11：やることと冒険で二重にしない）
+  if (mine && (can || !E.chosen)) h.push('<button class="mini-btn go" data-tab-btn="home">📋 行き先は「やること」で' + (E.chosen ? '変える' : '選ぶ') + ' ›</button>');
   h.push('</div>');
   return h.join('');
 }
@@ -1479,7 +1506,142 @@ function renderDexOf(p) {
   return h.join('');
 }
 
-var ADV_FAILED = false;   // 冒険の欄を描けなかったら true（開く画面を「今日」にする）
+// ===== やること（2026-12-11 本人「開いたら今日なにをすればいいか一目で分かるように」） =====
+// 時間帯（データの時刻 g.now）で中身を変える：朝4〜12時＝今朝のミッション／それ以外＝今夜のミッション（12〜18時は今朝の結果も出す）
+// 終わったかどうかは記録から自動で判定する（点呼＝目標時刻が入った／おやすみ・起床＝⭕✕）
+// ミッションの状態：todo＝これから／done＝⭕でできた／ng＝✕だった／skip＝点呼が無くて判定されない／opt＝おまけ（数えない）
+// 2026-12-11 checker の指摘で直した：✕や判定なしを「完了」に数えない／点呼なしの夜ははっきり言う／締め切り後・正午後の言い方
+function minOf(t) { var m = /(\d{1,2}):(\d{2})/.exec(String(t || '')); return m ? +m[1] * 60 + +m[2] : null; }
+function plus10(t) {   // 目標「24:00」→ 締め切り「24:10」（判定は目標＋10分まで）
+  var v = minOf(t); if (v === null) return '';
+  v += 10;
+  return Math.floor(v / 60) + ':' + ('0' + (v % 60)).slice(-2);
+}
+// いまの時刻（g.now）を「夜の分」で数える：正午より前は翌日扱い（24:30＝1470）。ボットの目標の読み方（0〜11時は翌日）とそろえる
+function nightMinNow(g) { var v = minOf(String(g.now || '').slice(11, 16)); return v === null ? null : (v < 720 ? v + 1440 : v); }
+function bedPast(g, t) { var b = minOf(t), n = nightMinNow(g); if (b === null || n === null) return false; if (b < 720) b += 1440; return n > b + 10; }
+function wakePast(g, t) { var w = minOf(t), n = minOf(String(g.now || '').slice(11, 16)); return w !== null && n !== null && n > w + 10; }
+// ⭕✕まだ。late＝もう結果が決まっている時間なのに記録が空（報告なし）
+function stMark(s, late) { return s === 'ok' ? '<span class="ok">⭕</span>' : s === 'ng' ? '<span class="ng">✕</span>' : late ? '<span class="ng">✕ 報告なし</span>' : '<span class="muted">まだ</span>'; }
+function canActFor(p) { return !!(ME && p.name === ME && LOCKED && CAN_ACT); }
+// 探検の行き先ボタン（自分の合言葉付きURLで開いたときだけ押せる）
+function exploreChoiceHtml(g, p) {
+  var E = p.explore; if (!E) return '';
+  if (!canActFor(p)) return '<div class="hint">自分の合言葉付きURLから開くと、ここで選べる。</div>';
+  return '<div class="exp-btns">' + E.options.map(function (o) {
+    return '<button class="exp-btn' + (E.chosen === o.dest ? ' on' : '') + '" data-explore="' + esc(o.dest) + '">' + esc(o.btn) + (E.chosen === o.dest ? ' ✓' : '') + '</button>';
+  }).join('') + '</div>';
+}
+// 冒険へ進むボタン（冒険の欄が描けなかったときは出さない：押しても行き先が無いため）
+function advBtn(label, cls) { return ADV_FAILED ? '' : '<button class="mini-btn' + (cls ? ' ' + cls : '') + '" data-tab-btn="adv">' + label + '</button>'; }
+function todoMissions(g, me, morning) {
+  var T = me.tonight, E = me.explore, L = [];
+  var exOpen = E && !E.done && me.adv && me.adv.tonight.state === 'teaser';   // まだ選べる（起床報告の前）
+  var who = pnOf(me.partner), can = canActFor(me);
+  // 探検：押せない人（合言葉なし）には必須にしない。光らせても押せないため
+  function exRow(title, sub) {
+    if (!E.chosen) return { title: title, st: can ? 'todo' : 'opt', ic: '🧭', sub: sub, body: exploreChoiceHtml(g, me) };
+    var C = exInfo(g, E.chosen);
+    return { title: title, st: 'done', sub: who + 'は ' + esc(C.icon) + esc(C.name) + (morning ? 'にいる。起床を報告すると帰ってくる' : 'へ出発ずみ（起床報告までなら変えられる）'), body: can ? exploreChoiceHtml(g, me) : '' };
+  }
+  var noTarget = T.wakeT === '' && T.bedT === '';   // その夜の目標が記録に無い（古いデータでは undefined なので当てはまらない）
+  if (morning) {
+    var wd = plus10(T.wakeT), wl = wakePast(g, T.wakeT);
+    if (T.wake === 'wait' && noTarget) {
+      L.push({ title: '起きたらLINEに投稿する', st: 'skip',
+        sub: '⚠️ 昨夜は点呼（目標）が記録されていないので、今朝は⭕✕が付かない。今夜は点呼を<b>「おやすみ」より先に</b>出そう' });
+    } else {
+      L.push({ title: '起きたらLINEに投稿する', st: T.wake === 'ok' ? 'done' : T.wake === 'ng' ? 'ng' : 'todo',
+        sub: T.wake === 'ok' ? '⭕ 起床成功！' : T.wake === 'ng' ? '✕ 今朝は間に合わなかった。次の朝でとりかえそう' :
+             wl ? '<b>' + wd + '</b> の締め切りは過ぎた。遅れても投稿すると、起きた時刻は記録される' :
+             (wd ? '<b>' + wd + '</b> までに（目標 ' + esc(T.wakeT) + '）' : '目標の10分後までに') + '。4時〜正午の最初の投稿が起床の報告',
+        body: T.wake === 'ok' ? advBtn('今朝の出会いを見る ›', 'go') : '' });
+    }
+    if (exOpen) L.push(exRow(E.chosen ? '探検' : '探検の行き先を選ぶ（起床報告までなら間に合う）', who + 'を送り出す。ヒントは冒険タブの長老ムギの話'));
+  } else {
+    var roll = T.bedT === undefined ? T.bed !== 'wait' || T.wake !== 'wait' : !!(T.bedT || T.wakeT), bd = plus10(T.bedT), bl = bedPast(g, T.bedT);
+    L.push({ title: 'LINEで点呼を出す', st: roll ? 'done' : 'todo',
+      sub: roll ? (T.bedT || T.wakeT ? '目標 ' + esc(T.bedT || '？') + ' に寝る ・ ' + esc(T.wakeT || '？') + ' に起きる' : '点呼ずみ')
+                : '寝る時刻と起きる時刻の目標を書く。<b>「おやすみ」より先に</b>（おやすみを送った後の点呼は、その夜は受け付けられない）' });
+    if (E && !E.done) L.push(exRow('探検の行き先を選ぶ', who + 'を送り出す。明日の朝、起床⭕で帰ってくる。ヒントは冒険タブの長老ムギの話'));
+    L.push({ title: 'LINEで「おやすみ」を送る', st: T.bed === 'ok' ? 'done' : T.bed === 'ng' ? 'ng' : 'todo',
+      sub: T.bed === 'ok' ? '⭕ 就寝成功！ スマホを置こう。<b>このあとLINEに投稿すると、その時刻が寝た時刻になる</b>（✕になることも）' :
+           T.bed === 'ng' ? '✕ 今夜は間に合わなかった。明日の夜でとりかえそう' :
+           !roll ? '点呼を出してから送る（目標が無いと⭕✕が付かない）' :
+           bl ? '<b>' + bd + '</b> の締め切りは過ぎた。それでも送ると、寝た時刻は記録される' :
+           (bd ? '<b>' + bd + '</b> までに（目標 ' + esc(T.bedT) + '）' : '目標の10分後までに') + '。「おやすみ」で始まるメッセージ' });
+    // おまけ：アイテム（持っているときだけ）
+    var it = me.items;
+    if (it && g.itemInfo && T.bed === 'wait') {
+      var have = g.itemInfo.filter(function (x) { return (it.bag[x.id] || 0) > 0 || (it.usedTarget && it.usedTarget[x.id]); });
+      if (have.length) L.push({ title: 'おまけ：アイテムを使う', st: 'opt', sub: '寝る前に使うと、次の朝に効く（1夜に各1つ）',
+        body: '<div class="todo-items">' + have.map(function (x) {
+          var n = it.bag[x.id] || 0, using = it.usedTarget && it.usedTarget[x.id];
+          return '<span class="ti1" data-desc="' + esc(x.icon + ' ' + x.name + '：' + x.desc) + '">' + esc(x.icon) + ' ' + esc(x.name) + (n > 0 || !using ? ' ×' + n : '') +
+            (using ? ' <span class="using">使用中</span>' : can && n > 0 ? ' <button class="mini-btn" data-use="' + x.id + '">使う</button>' : '') + '</span>';
+        }).join('') + '</div>' });
+    }
+  }
+  return L;
+}
+function renderTodo(g) {
+  var hr = hourOf(g), morning = hr >= 4 && hr < 12, daytime = hr >= 12 && hr < 18;
+  var me = ME && findPlayer(g, ME), h = [];
+  var mates = g.players.filter(function (p) { return !me || p.name !== me.name; });
+  if (!me) {
+    h.push('<div class="card todo"><h2>📋 やること</h2><div class="todo-next"><div class="s">まずはこれ</div><div class="t">自分を選ぶ</div>' +
+           '<div class="s">選ぶと、今日やることがここに出る</div><button class="mini-btn go" data-act="pick">👤 自分を選ぶ</button></div></div>');
+  } else {
+    var L = todoMissions(g, me, morning), req = L.filter(function (m) { return m.st !== 'opt'; });
+    var good = req.filter(function (m) { return m.st === 'done'; }).length;   // 「できた」は⭕だけ（✕・判定なしは数えない）
+    var next = null; for (var i = 0; i < L.length; i++) if (L[i].st === 'todo') { next = L[i]; break; }
+    h.push('<div class="card todo"><h2>' + (morning ? '☀️ 今朝のミッション' : daytime ? '🌙 今夜のミッション <span class="muted" style="font-weight:400;font-size:12px">予告</span>' : '🌙 今夜のミッション') +
+           '<small>' + good + ' / ' + req.length + ' できた</small></h2>');
+    var pm = function (st, tg) { return tg === '' && st === 'wait' ? '<span class="muted">判定なし（点呼なし）</span>' : stMark(st, true); };
+    if (daytime && me.prev) h.push('<div class="todo-prev">今朝の結果：就寝 ' + pm(me.prev.bed, me.prev.bedT) + ' ・ 起床 ' + pm(me.prev.wake, me.prev.wakeT) +
+                                   ' ' + advBtn('冒険で見る ›') + '</div>');
+    // 「次はこれ」は別の枠に書き写さず、その行そのものを光らせる（同じ文が二重にならないように）
+    if (!next) {
+      var all = good === req.length;
+      h.push('<div class="todo-next' + (all ? ' done' : ' over') + '"><div class="t">' +
+             (all ? (morning ? '🎉 今朝のミッション完了！' : '🎉 今夜のミッション完了！ おやすみなさい') : (morning ? '今朝のミッションはここまで' : '今夜のミッションはここまで')) + '</div>' +
+             (all ? '' : '<div class="s">' + (morning ? '次は今夜。点呼から始めよう' : '明日の朝、起きたらすぐ投稿しよう') + '</div>') +
+             (morning ? advBtn('冒険へ ›', 'go') : '') + '</div>');
+    }
+    L.forEach(function (m) {
+      var ic = m.st === 'done' ? '<span class="ok">✅</span>' : m.st === 'ng' ? '<span class="ng">✕</span>' : m.st === 'skip' ? '⚠️' : m.st === 'opt' ? (m.ic || '🎒') : '⬜';
+      h.push('<div class="mrow' + (m === next ? ' now' : '') + (m.st === 'done' || m.st === 'ng' || m.st === 'skip' ? ' fin' : '') + '"><div class="mi">' + ic + '</div><div class="mb">' +
+             (m === next ? '<div class="nowlab">次はこれ</div>' : '') + '<div class="mt">' + esc(m.title) + '</div>' +
+             '<div class="ms">' + m.sub + '</div>' + (m.body || '') + '</div></div>');
+    });
+    h.push('</div>');
+  }
+  // 仲間の様子（協力のゲームなので、誰がまだかを1行で）
+  if (mates.length) {
+    h.push('<div class="card"><h2>👥 仲間 <small>' + (morning ? md(g.night) + 'の夜 → 今朝' : md(g.night) + 'の夜') + '</small></h2>');
+    mates.forEach(function (p) {
+      var T = p.tonight, line = morning ? '起床 ' + stMark(T.wake)
+        : (T.bedT === undefined ? '' : '点呼 ' + (T.bedT || T.wakeT ? '<span class="ok">済</span>' : '<span class="muted">まだ</span>') + ' ・ ') + 'おやすみ ' + stMark(T.bed);
+      h.push('<div class="mate-line"><b>' + esc(p.name) + '</b><span>' + line + '</span></div>');
+    });
+    h.push('</div>');
+  }
+  // 続けるミッション（何日もかけて進めるもの）
+  var cont = [];
+  if (me && me.adv && me.adv.cur) {
+    var c = me.adv.cur;
+    cont.push(c.trial ? (c.passed ? '✅ ' + esc(c.guard) + 'の試練クリア（次の町は Lv' + c.nextLv + '・あと' + c.toNext + '点）'
+                                  : '🗝️ ' + esc(c.guard) + 'の試練：' + esc(c.trial) + ' <b>' + c.now + ' / ' + c.need + '</b>') : '🚪 塔の扉の前');
+  }
+  var t = g.team;
+  if (t) cont.push('🤝 チームの全員達成：<b>' + t.days + (t.target > 0 ? ' / ' + t.target : '') + '日</b>');
+  var sv = secretView(g);
+  if (sv && !sv.opened) cont.push('🔔 ' + esc(sv.S.title) + '：手がかり <b>' + sv.clues.filter(function (c) { return c.night; }).length + ' / ' + sv.clues.length + '</b>');
+  if (cont.length) h.push('<div class="card"><h2>🧭 続けるミッション</h2><div class="cont">' + cont.map(function (x) { return '<div>' + x + '</div>'; }).join('') + '</div></div>');
+  return h.join('');
+}
+
+var ADV_FAILED = false;   // 冒険の欄を描けなかったら true（冒険・倉庫のボタンと、やることの「冒険へ」ボタンを出さない）
 function render(g) {
   var h = [];
   var opened = false;
@@ -1491,25 +1653,34 @@ function render(g) {
                                 '<button class="story-btn" data-act="prologue">📜 物語</button></div>' : '') + '<div class="logo"><img class="hero" src="' + HERO_ICON + '" alt=""> <span class="tx">朝活クエスト</span></div>' +
          '<div class="sub">' + mon + '月のシーズン ・ ' + esc(g.now) + ' 時点</div></header>');
 
-  // 今夜の3人
-  sec('home');
-  h.push('<div class="card"><h2>🌙 ' + md(g.night) + 'の夜 <small>⭕達成 ✕未達成 …まだ</small></h2><div class="tonight">' +
-         '<div></div><div class="h">就寝</div><div class="h">起床</div>');
-  g.players.forEach(function (p) {
-    h.push('<div>' + esc(p.name) + '</div><div class="st">' + mark(p.tonight.bed) + '</div><div class="st">' + mark(p.tonight.wake) + '</div>');
-  });
-  h.push('</div></div>');
-
-  // 冒険（アケボノ諸島）と図鑑。ここで何か起きても、ほかの欄は出す
-  if (g.world && g.players.length && g.players[0].adv) {
-    var advHtml, dexHtml;
+  // 冒険（アケボノ諸島）と図鑑は先に描いておく（描けたかどうかで、やることの「冒険へ」ボタンを出すか決める）。ここで何か起きても、ほかの欄は出す
+  var advHtml = '', dexHtml = '';
+  ADV_FAILED = false;
+  if (hasWorld) {
     try { advHtml = renderAdventure(g); dexHtml = renderBox(g); }
     catch (e) { ADV_FAILED = true; advHtml = dexHtml = '<div class="card muted">冒険の欄を表示できませんでした（' + esc(e.message) + '）</div>'; }
+  } else ADV_FAILED = true;
+  // やること（開いたらまずここ。2026-12-11 今夜の3人の表はここへまとめた）
+  sec('home');
+  try { h.push(renderTodo(g)); }
+  catch (e) {   // 描けなくても、今までの「今夜の3人」の表は出す
+    h.push('<div class="card"><h2>🌙 ' + md(g.night) + 'の夜 <small>⭕達成 ✕未達成 …まだ</small></h2><div class="tonight">' +
+           '<div></div><div class="h">就寝</div><div class="h">起床</div>');
+    g.players.forEach(function (p) {
+      h.push('<div>' + esc(p.name) + '</div><div class="st">' + mark(p.tonight.bed) + '</div><div class="st">' + mark(p.tonight.wake) + '</div>');
+    });
+    h.push('</div></div>');
+    // 冒険タブの「行き先は『やること』で選ぶ」から来た人が選べるよう、行き先ボタンだけは出す
+    try { var meF = ME && findPlayer(g, ME); if (meF && meF.explore && !meF.explore.done) h.push('<div class="card"><h2>🧭 探検の行き先</h2>' + exploreChoiceHtml(g, meF) + '</div>'); } catch (e2) { /* 出せなくても表は出す */ }
+  }
+
+  // 冒険と図鑑（上で描いたもの）
+  if (hasWorld) {
     sec('adv'); h.push(advHtml);
     sec('dex'); h.push(dexHtml);
   }
 
-  sec('home');
+  sec('stats');   // チームの挑戦とカレンダーは「成績」のいちばん上（2026-12-11 「今日」タブを「やること」に作り変えたため）
   // 今日のニュース欄は 2026-12-11 に本人の指示で外した（Apps Script もニュースのタブを読まない）
 
   // チームの挑戦
@@ -1603,7 +1774,7 @@ function render(g) {
   }
   h.push('</div>');
 
-  // ルール（下のメニュー「今日」のいちばん下。最初は閉じておく）
+  // ルール（下のメニュー「やること」のいちばん下。最初は閉じておく）
   sec('home');
   var R = g.rules;
   var exName = esc(g.players.length ? g.players[0].name : '名前');
@@ -1627,7 +1798,7 @@ function render(g) {
 
   // 下のメニュー（冒険が出せないときは、冒険と図鑑のボタンを出さない）
   var hasAdv = s_hasTab(h, 'adv');
-  var items = [['adv', '🗺️', '冒険'], ['dex', '📦', '倉庫'], ['home', '🏠', '今日'], ['stats', '🏆', '成績'], ['prize', '🎁', '景品']];
+  var items = [['home', '📋', 'やること'], ['adv', '🗺️', '冒険'], ['dex', '📦', '倉庫'], ['stats', '🏆', '成績'], ['prize', '🎁', '景品']];
   h.push('<nav class="bnav"><div class="in">' + items.filter(function (x) { return hasAdv || (x[0] !== 'adv' && x[0] !== 'dex'); })
     .map(function (x) { return '<button data-tab-btn="' + x[0] + '"><span class="ic">' + x[1] + '</span>' + x[2] + '</button>'; }).join('') + '</div></nav>');
   return h.join('');
@@ -1742,7 +1913,7 @@ function tutorialCards() {
     { i: '💰', t: '⭕がポイントになる',
       b: '<div class="pts"><span>就寝⭕ <em>' + R.bed + '点</em></span><span>起床⭕ <em>' + R.wake + '点</em></span><span>全員が起床⭕ <em>全員に＋' + R.bonus + '点</em></span></div>' +
          'ポイントがたまると<b>レベルが上がり</b>、<b>景品ショップ</b>で交換できる。<br>ランキングは毎月リセット。ポイントとレベルはずっと貯まる。' +
-         '<div class="tip">💡 くわしいルールは、下のメニュー「🏠 今日」のいちばん下。</div>' },
+         '<div class="tip">💡 くわしいルールは、下のメニュー「📋 やること」のいちばん下。</div>' },
     { i: '👤', t: '朝の出会い',
       b: '夜のうちは、霧の向こうに<b>影だけ</b>が見える。<br>次の朝に<b>起床<span class="ok">⭕</span>なら正体が分かり</b>、図鑑に入る。<br><b>寝坊すると逃げてしまう。</b>' +
          '<div class="tip">💡 就寝⭕もしていたら、もう1匹。起床⭕が続くほど、★★★のレアが来やすくなる。</div>' },
@@ -1754,7 +1925,7 @@ function tutorialCards() {
       b: 'アプリを開いた日は<b>ログインボーナス</b>（1日1回・朝4時で日がかわる）。<br>🔦ランタン・🍞朝のパン・🍯あまいミツは、<b>寝る前に使う</b>と次の朝の出会いに効く。<br>出会ったヨアケモノから1匹、<b>相棒</b>を選べる。' +
          '<div class="tip">💡 使ったあとに寝坊すると、その夜のアイテムはむだになる。アイテムは冒険だけに効き、ポイントには影響しない。受け取り・使う・相棒は、<b>自分の合言葉付きURL</b>から開いたときだけ。バッグは「🗺️ 冒険」の自分のカードのすぐ下。</div>' },
     { i: '🧭', t: '相棒と夜明けの探検', x: '💡 森や浜辺で、村の謎の「手がかり」が見つかることがある。仲間の手がかりと合わせると……？',
-      b: '寝る前に、長老ムギのうわさを聞いて<b>行き先（🌲森か🏖️浜辺）</b>を選ぶ。相棒がいれば相棒が、いなければ勇者がひとりで出かける。<br>次の朝、<b>起床<span class="ok">⭕</span></b>なら帰ってきて、何かを見つけてくる。起床⭕の夜を3回重ねると、話の結末に……（寝坊した夜は進まないだけ）。' +
+      b: '寝る前に、長老ムギのうわさを聞いて<b>行き先（🌲森か🏖️浜辺）</b>を「📋 やること」で選ぶ。相棒がいれば相棒が、いなければ勇者がひとりで出かける。<br>次の朝、<b>起床<span class="ok">⭕</span></b>なら帰ってきて、何かを見つけてくる。起床⭕の夜を3回重ねると、話の結末に……（寝坊した夜は進まないだけ）。' +
          '<div class="tip">💡 同じ夜に同じ場所へ行っても、3人の発見は別々。「そっち何出た？」と聞いてみよう。仲間の発見は、自分が起きると見える。</div>' },
     { i: '🤝', t: '仲間と進む',
       b: '<b>全員が起床<span class="ok">⭕</span>の朝</b>は、光が強くなる。<br>・全員に＋' + R.bonus + '点<br>・光に誘われて、レアがもう1匹来ることも<br>・<b>チームの挑戦</b>が1日すすむ' +
@@ -1873,7 +2044,7 @@ document.addEventListener('click', function (ev) {
   if (cp) copyText(cp.getAttribute('data-copy'));
   var tk = ev.target.closest && ev.target.closest('.talk.clamp');
   if (tk) tk.classList.toggle('open');
-  var it = ev.target.closest && ev.target.closest('.it3');
+  var it = ev.target.closest && ev.target.closest('.it3, .ti1');
   if (it && !ev.target.closest('button') && it.getAttribute('data-desc')) {
     [].forEach.call(document.querySelectorAll('.toast'), function (x) { x.remove(); });
     toast(it.getAttribute('data-desc'));
@@ -1888,7 +2059,7 @@ try {
   applyMe(DATA);                            // 合言葉で分かった本人（こちらが優先）
   document.getElementById('app').innerHTML = render(DATA);
   liftFixed();
-  showTab(ADV_FAILED ? 'home' : 'adv');   // 開いたら冒険から（冒険が出せないとき・描けなかったときは「今日」）
+  showTab('home');   // 開いたら「やること」から（2026-12-11 本人「今日なにをすればいいか一目で分かるように」）
   // はじめて開いたときだけ物語を流す（この端末で一度見たら、次からは出さない）
   var other = true;
   if (DATA.world && !proSeen()) { try { showPrologue(playerNames()); } catch (e2) { /* 物語が出なくても画面は使える */ } }
