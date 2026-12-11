@@ -515,7 +515,7 @@ function phaseOf(now) {
 
 // ---- Codex の絵（2026-12-11） ----
 // どの絵があるかは組み立て（build.js）が書き込む。書き込まれていなければ全部手描き。
-var IMG = /*IMG*/{"base":"img/","town":{"0_dawn":1,"0_night":1,"1_dawn":1,"1_night":1,"2_dawn":1,"2_night":1,"3_dawn":1,"3_night":1,"4_dawn":1,"4_night":1,"5_dawn":1,"5_night":1,"6_dawn":1,"6_night":1,"7_dawn":1,"7_night":1,"8_dawn":1,"8_night":1},"hero":{"archer_0":1,"archer_1":1,"archer_2":1,"archer_3":1,"archer_4":1,"mage_0":1,"mage_1":1,"mage_2":1,"mage_3":1,"mage_4":1,"monk_0":1,"monk_1":1,"monk_2":1,"monk_3":1,"monk_4":1,"sword_0":1,"sword_1":1,"sword_2":1,"sword_3":1,"sword_4":1},"face":{"hiyori":1,"mugi":1}}/*IMG*/;
+var IMG = /*IMG*/{"base":"img/","town":{"0_dawn":1,"0_night":1,"1_dawn":1,"1_night":1,"2_dawn":1,"2_night":1,"3_dawn":1,"3_night":1,"4_dawn":1,"4_night":1,"5_dawn":1,"5_night":1,"6_dawn":1,"6_night":1,"7_dawn":1,"7_night":1,"8_dawn":1,"8_night":1},"hero":{"archer_0":1,"archer_1":1,"archer_2":1,"archer_3":1,"archer_4":1,"mage_0":1,"mage_1":1,"mage_2":1,"mage_3":1,"mage_4":1,"monk_0":1,"monk_1":1,"monk_2":1,"monk_3":1,"monk_4":1,"sword_0":1,"sword_1":1,"sword_2":1,"sword_3":1,"sword_4":1},"face":{"hiyori":1,"homura":1,"hyoga":1,"minato":1,"mugi":1,"sara":1,"shizuku":1,"soyo":1,"tomori":1}}/*IMG*/;
 // 年齢が上がるほど大きく立たせる（10歳→25歳）
 var HERO_H = [0.70, 0.79, 0.88, 0.95, 1];
 function heroHtml(cls, tier, inPicker) {
@@ -725,7 +725,8 @@ function sceneBox(g, p, big, uid) {
 
 // 守り人のひとこと
 // 話す人の顔（絵があれば吹き出しの左に丸く出す。無ければ今までどおり文字だけ）
-var GUARD_FACE = { '長老ムギ': 'mugi' };
+var GUARD_FACE = { '長老ムギ': 'mugi', '霧守りのシズク': 'shizuku', '灯台守のミナト': 'minato', '山番のヒョウガ': 'hyoga',
+  '風読みのソヨ': 'soyo', '森番のトモリ': 'tomori', '時守りのサラ': 'sara', '火守りのホムラ': 'homura' };
 function talkHtml(who, body) {
   var f = GUARD_FACE[who];
   if (!f || !IMG.face || !IMG.face[f]) return '<div class="talk"><b>' + esc(who) + '</b>' + body + '</div>';
