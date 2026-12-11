@@ -2155,7 +2155,30 @@ function showTitle() {
 }
 try { TITLE = showTitle(); } catch (eT) { TITLE = null; }   // 出せなくても画面は使える
 if (DATA) start();
-else {
+else checkUpdate(boot);
+// ===== 新しい版の自動切り替え（2026-12-11 本人「iPhoneになかなか反映されない」→「自動で読み込み直す仕組みも作って」） =====
+// GitHub Pages は「10分間は保存したページを使ってよい」設定なので、公開してもすぐには新しくならない。
+// そこで公開のたびに build.js が版の印（BUILD_ID）を index.html と version.txt に書く。開いたとき・戻ってきたときに
+// version.txt を保存なしで読み、印がちがえば ?v=新しい印 を付けたURLで開き直す（URLが変わるので新しいページが届く）。
+// 記録の読み込みやログインボーナスは、この確認のあと（最大2.5秒待つ）に始める：途中で開き直して受け取りの知らせが消えないように。
+// 同じ印へは1回しか開き直さない（届かなかったときに開き直しをくり返さないため）。見本・Apps Script 版では何もしない。
+var BUILD_ID = '3bf275f0f425', UPD_LS = 'asakatsu-upd';
+function updUrl(v, loc) {
+  var q = String(loc.search || '').replace(/^\?/, '').split('&').filter(function (x) { return x && !/^v=/.test(x); });
+  q.push('v=' + v);
+  return loc.pathname + '?' + q.join('&') + (loc.hash || '');
+}
+function checkUpdate(cb) {
+  var done = false, go = function () { if (!done) { done = true; cb(); } };
+  if (!/^[0-9a-f]{8,}$/.test(BUILD_ID) || !/^https?:/.test(location.protocol + '') || !window.fetch) { go(); return; }
+  setTimeout(go, 2500);
+  fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
+    v = String(v || '').trim();
+    if (!done && /^[0-9a-f]{8,}$/.test(v) && v !== BUILD_ID && lsGet(UPD_LS) !== v) { done = true; lsSet(UPD_LS, v); location.replace(updUrl(v, location)); return; }
+    go();
+  }, go);
+}
+function boot() {
   // GitHub Pages 版：開いてから記録を受け取る
   document.getElementById('app').innerHTML = '<div class="loading">☀️ 記録を読み込み中……</div>';
   var loadJson = function () { return fetchT(DATA_URL + '?json=1' + (KEY ? '&k=' + encodeURIComponent(KEY) : '')); };
@@ -2175,7 +2198,8 @@ else {
   var hiddenAt = 0;
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) hiddenAt = Date.now();
-    else if (hiddenAt && Date.now() - hiddenAt > 5 * 60 * 1000) location.reload();
+    else if (hiddenAt && Date.now() - hiddenAt > 5 * 60 * 1000) checkUpdate(function () { location.reload(); });
+    else checkUpdate(function () {});   // 少しだけ離れていたときも、新しい版が出ていれば切り替える
   });
 }
 </script>
