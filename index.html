@@ -22,11 +22,13 @@
   body {
     margin: 0; color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
-    background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 60%, #3a1d4a 100%);
   }
   /* ページ全体は動かさず、真ん中（.scroller）だけをスクロールする（2026-12-11）
      iPhoneのChromeで強くスクロールすると、ブラウザのツールバーが出入りして下メニューが沈んでいたため */
   html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  /* 2026-12-11 いちばん外側も暗い色に：LINEなどから戻ったときiPhoneが高さを測り違えると、すき間に元の白が見えていた（本人「下に白い枠が消えない」） */
+  /* checker 12/11：背景は body ではなく html に置く（body に背景があると、うしろの町の絵 .bgscene が隠れる） */
+  html { background: #0b1026 linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 60%, #3a1d4a 100%); min-height: 100%; }
   .scroller { position: fixed; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
   .loading { text-align: center; padding: 60px 0; color: var(--sub); }
   .wrap { max-width: 520px; margin: 0 auto; padding: 18px 14px calc(96px + env(safe-area-inset-bottom)); }
@@ -393,6 +395,7 @@
   .lb-ic { font-size: 72px; line-height: 1.2; margin: 10px 0 4px; }
   .toast { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 2000; max-width: 92%; padding: 10px 16px; border-radius: 14px;
     background: rgba(20,18,50,0.96); border: 1px solid rgba(255,211,77,0.45); font-size: 13px; line-height: 1.5; box-shadow: 0 6px 20px rgba(0,0,0,0.45); }
+  .toast.line-fb a { color: #06c755; font-weight: 800; padding: 0 2px; }
   .busy { position: fixed; inset: 0; z-index: 1999; background: rgba(8,8,24,0.45); display: flex; align-items: center; justify-content: center; font-size: 14px; }
   .busy span { padding: 10px 18px; border-radius: 14px; background: rgba(20,18,50,0.95); }
   .keyform { margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12); }
@@ -547,6 +550,25 @@ var ME_KEY = 'asakatsu-me', CLS_KEY = 'asakatsu-cls-';
 // （知らない人も参加できてしまう。来たらグループ設定で招待リンクを作り直し、ここも書き換える）。空ならボタンは出ない。
 var GROUP_LINK = 'https://line.me/ti/g/-YkavVp_Ct';
 function groupLink() { return /^https:\/\/line\.me\/(R\/)?ti\/g2?\/[A-Za-z0-9_\-]+$/.test(GROUP_LINK) ? GROUP_LINK : ''; }
+// 2026-12-11 本人「LINEに飛ぶ間にブラウザ（Safari経由の画面）が挟まる」：https の招待リンクは、ホーム画面のアプリから押すと
+// アプリ内ブラウザを通ってからLINEへ渡る（戻るとき白い枠が残る原因にもなっていた）。LINE専用の呼び出し（line://）でLINEアプリを直接開く。
+// 2.5秒たってもこの画面のままなら（LINEが開かなかったら）、https のリンクを小さく出す（勝手に飛ばない）。
+var LINE_AWAY = 0;   // LINEへ行った時刻。戻ってきたら記録を静かに読み直す（投稿した行が「済」になるように。checker 12/11）
+function lineAppUrl(u) { var m = String(u || '').match(/^https:\/\/line\.me\/(?:R\/)?ti\/(g2?)\/([A-Za-z0-9_\-]+)$/); return m ? 'line://ti/' + m[1] + '/' + m[2] : ''; }
+function openLine(u) {
+  var app = lineAppUrl(u); if (!app) { location.href = u; return; }
+  var left = false, mark = function () { if (document.hidden) { left = true; LINE_AWAY = Date.now(); } };
+  document.addEventListener('visibilitychange', mark); window.addEventListener('pagehide', mark); window.addEventListener('blur', mark);
+  location.href = app;
+  setTimeout(function () {
+    document.removeEventListener('visibilitychange', mark); window.removeEventListener('pagehide', mark); window.removeEventListener('blur', mark);
+    if (left || document.hidden) return;
+    var old = document.querySelector('.toast.line-fb'); if (old) old.remove();
+    var t = document.createElement('div'); t.className = 'toast line-fb';
+    t.innerHTML = 'LINEが開かないときは <a href="' + esc(u) + '">ここ</a>';
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 8000);
+  }, 2500);
+}
 function lineHref(on) { return on ? groupLink() : ''; }
 var ME = null;        // この携帯で選んだ「自分」
 var BOX_VIEW = null;  // 倉庫で見ている人（null＝自分）
@@ -1645,7 +1667,7 @@ function renderTodo(g) {
     L.forEach(function (m) {
       var ic = m.st === 'done' ? '<span class="ok">✅</span>' : m.st === 'ng' ? '<span class="ng">✕</span>' : m.st === 'skip' ? '⚠️' : m.st === 'opt' ? (m.ic || '🎒') : '⬜';
       h.push('<div class="mrow' + (m === next ? ' now' : '') + (m.st === 'done' || m.st === 'ng' || m.st === 'skip' ? ' fin' : '') + '"><div class="mi">' + ic + '</div><div class="mb">' +
-             (m.href ? '<a class="mb-link" href="' + esc(m.href) + '">' : '') +
+             (m.href ? '<a class="mb-link" data-line="1" href="' + esc(m.href) + '">' : '') +
              (m === next ? '<div class="nowlab">次はこれ</div>' : '') + '<div class="mt">' + (m.href ? '<span class="line-tag">LINE ›</span>' : '') + esc(m.title) + '</div>' +
              '<div class="ms">' + m.sub + '</div>' + (m.href ? '</a>' : '') + (m.body || '') + '</div></div>');
     });
@@ -2057,7 +2079,23 @@ function showTutorial() {
   show(0);
 }
 function playerNames() { return (DATA && DATA.players ? DATA.players : []).map(function (p) { return p.name; }); }
+// LINEから戻ってきたとき：ずれた位置を元に戻す（白い枠の対策。html の背景色と二重に守る）
+function fixViewport() { try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) { /* 動かなくても画面は使える */ } }
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) return;
+  setTimeout(fixViewport, 50);
+  if (LINE_AWAY && /^https?:/.test(DATA_URL)) {   // 5分以上たっていれば、ページごと読み直す方が先に動く
+    var away = Date.now() - LINE_AWAY; LINE_AWAY = 0;
+    if (away < 5 * 60 * 1000) { setTimeout(function () { freshData(null, true); }, 1500); setTimeout(function () { freshData(null, true); }, 20000); }
+  }
+});
+if (window.addEventListener) {
+  window.addEventListener('pageshow', function () { setTimeout(fixViewport, 50); });
+  window.addEventListener('focus', function () { setTimeout(fixViewport, 50); });
+}
 document.addEventListener('click', function (ev) {
+  var ln = ev.target.closest && ev.target.closest('a[data-line]');
+  if (ln) { ev.preventDefault(); openLine(ln.getAttribute('href')); return; }
   var b = ev.target.closest && ev.target.closest('[data-act="prologue"]');
   if (b) showPrologue(playerNames());
   var t = ev.target.closest && ev.target.closest('[data-act="tutorial"]');
@@ -2162,7 +2200,7 @@ else checkUpdate(boot);
 // version.txt を保存なしで読み、印がちがえば ?v=新しい印 を付けたURLで開き直す（URLが変わるので新しいページが届く）。
 // 記録の読み込みやログインボーナスは、この確認のあと（最大2.5秒待つ）に始める：途中で開き直して受け取りの知らせが消えないように。
 // 同じ印へは1回しか開き直さない（届かなかったときに開き直しをくり返さないため）。見本・Apps Script 版では何もしない。
-var BUILD_ID = '3bf275f0f425', UPD_LS = 'asakatsu-upd';
+var BUILD_ID = '9c2a195c945b', UPD_LS = 'asakatsu-upd';
 function updUrl(v, loc) {
   var q = String(loc.search || '').replace(/^\?/, '').split('&').filter(function (x) { return x && !/^v=/.test(x); });
   q.push('v=' + v);
@@ -2174,7 +2212,8 @@ function checkUpdate(cb) {
   setTimeout(go, 2500);
   fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = String(v || '').trim();
-    if (!done && /^[0-9a-f]{8,}$/.test(v) && v !== BUILD_ID && lsGet(UPD_LS) !== v) { done = true; lsSet(UPD_LS, v); location.replace(updUrl(v, location)); return; }
+    var inUrl = (String(location.search || '').match(/[?&]v=([0-9a-f]+)/) || [])[1];
+    if (!done && /^[0-9a-f]{8,}$/.test(v) && v !== BUILD_ID && lsGet(UPD_LS) !== v && inUrl !== v) { done = true; lsSet(UPD_LS, v); location.replace(updUrl(v, location)); return; }
     go();
   }, go);
 }
@@ -2199,7 +2238,6 @@ function boot() {
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) hiddenAt = Date.now();
     else if (hiddenAt && Date.now() - hiddenAt > 5 * 60 * 1000) checkUpdate(function () { location.reload(); });
-    else checkUpdate(function () {});   // 少しだけ離れていたときも、新しい版が出ていれば切り替える
   });
 }
 </script>
