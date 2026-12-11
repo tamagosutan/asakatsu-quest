@@ -733,11 +733,32 @@ function talkHtml(who, body) {
   return '<div class="talk has-face"><img class="face" src="' + IMG.base + 'face_' + f + '.webp" alt="' + esc(who) + '" onerror="this.remove()">' +
          '<div><b>' + esc(who) + '</b>' + body + '</div></div>';
 }
+// 守り人ごとの話し方（2026-12-11 本人の要望：一人称が全員「わし」だったのを、性別・年齢・性格で分けた）
+// trial(試練) ／ pass(かけら, 'LvN', 'M点')。名前は game_logic.js の TOWNS_ の guard とそろえる
+var GUARD_LINES = {
+  '長老ムギ': { trial: function (t) { return 'わしの試練は' + t + 'じゃ。'; },
+    pass: function (s, lv, pt) { return 'よくやった、' + s + 'を持っていけ。次の町への道は ' + lv + ' で開く。あと' + pt + 'じゃ。'; } },
+  '霧守りのシズク': { trial: function (t) { return 'わたしの試練は' + t + 'です。霧が晴れる朝を、待っていますね。'; },
+    pass: function (s, lv, pt) { return 'よくがんばりましたね。' + s + 'をどうぞ。次の町への道は ' + lv + ' で開きます。あと' + pt + 'です。'; } },
+  '灯台守のミナト': { trial: function (t) { return 'おれの試練は' + t + 'だ！ 灯台の灯が消える前に起きてこいよ！'; },
+    pass: function (s, lv, pt) { return 'やったな！ ' + s + 'を持っていきな。次の町への道は ' + lv + ' で開くぜ。あと' + pt + 'だ！'; } },
+  '山番のヒョウガ': { trial: function (t) { return '……俺の試練は、' + t + '。'; },
+    pass: function (s, lv, pt) { return '……よくやった。' + s + 'だ、持っていけ。次の道は ' + lv + '。あと' + pt + '。'; } },
+  '風読みのソヨ': { trial: function (t) { return 'あたしの試練は' + t + 'だよ！ 風より早く起きてね！'; },
+    pass: function (s, lv, pt) { return 'すごいすごい！ ' + s + 'あげる！ 次の町への道は ' + lv + ' で開くよ。あと' + pt + '！'; } },
+  '森番のトモリ': { trial: function (t) { return 'ぼくの試練は' + t + 'です。ホタルが消えるころに、会いましょう。'; },
+    pass: function (s, lv, pt) { return 'おつかれさま。' + s + 'を持っていってください。次の町への道は ' + lv + ' で開きます。あと' + pt + 'です。'; } },
+  '時守りのサラ': { trial: function (t) { return '私の試練は' + t + '。時は待ってくれないわよ。'; },
+    pass: function (s, lv, pt) { return '見事ね。' + s + 'を授けましょう。次の町への道は ' + lv + ' で開くわ。あと' + pt + 'よ。'; } },
+  '火守りのホムラ': { trial: function (t) { return 'このババの試練は' + t + 'さ！ 寝坊なんか燃やしちまいな！'; },
+    pass: function (s, lv, pt) { return 'よーくやったねえ！ ' + s + 'を持っておいき。次の町への道は ' + lv + ' で開くよ。あと' + pt + 'さね。'; } }
+};
 function guardTalk(p) {
   var c = p.adv.cur;
   if (!c.trial) return '<div class="talk"><b>塔の扉</b>「3人のかけら8つがそろった朝、扉は開く……」</div>';
-  if (!c.passed) return talkHtml(c.guard, '「わしの試練は<b>' + esc(c.trial) + '</b>じゃ。」');
-  return talkHtml(c.guard, '「よくやった、' + esc(c.shard) + 'を持っていけ。次の町への道は Lv' + c.nextLv + ' で開く。あと' + c.toNext + '点じゃ。」');
+  var L = GUARD_LINES[c.guard] || GUARD_LINES['長老ムギ'];
+  var tr = '<b>' + esc(c.trial) + '</b>', sh = esc(c.shard), lv = 'Lv' + c.nextLv, pt = c.toNext + '点';
+  return talkHtml(c.guard, '「' + (c.passed ? L.pass(sh, lv, pt) : L.trial(tr)) + '」');
 }
 
 // 自分の町（冒険のいちばん上）
