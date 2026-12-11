@@ -45,7 +45,28 @@
   header { text-align: center; padding: 10px 0 6px; position: relative; }
   .story-btn { padding: 5px 11px; border-radius: 99px; border: 1px solid rgba(255,211,77,0.55);
     background: rgba(255,211,77,0.12); color: #ffd34d; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
-  header.has-btns { padding-top: 34px; }   /* 右上のボタンとタイトルが重ならないよう、ボタンの段を空ける（幅の広いスマホでも） */
+  header.has-btns { padding-top: 34px; }
+  /* 2026-12-11 タイトル画面ができたので、上の大きなロゴの段は細い帯にした（名前・遊び方・物語のボタン＋記録の時刻だけ） */
+  header.slim { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 0 2px; }
+  header.slim .hd-left, header.slim .hd-btns { position: static; }
+  header.slim .sub { margin: 0; font-size: 11px; white-space: nowrap; }
+  header.slim .story-btn { white-space: nowrap; }
+  @media (max-width: 360px) { header.slim .hd-at { display: none; } header.slim .story-btn { padding: 5px 8px; font-size: 11.5px; } header.slim .hd-btns { gap: 4px; } }   /* 幅の狭いスマホ（320px）でボタンが2行に折れないように */
+  /* 2026-12-11 タイトル画面（開くたびに出る。時刻で絵が変わる） */
+  .ttl { position: fixed; inset: 0; z-index: 9000; background: #0b1026; overflow: hidden; transition: opacity .45s ease; }
+  .ttl.out { opacity: 0; }   /* 消えている途中もタップを受け止める（下の画面のボタンを誤って押さないため。checker 12/11） */
+  .ttl-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 85% 50%; }   /* 右の丘の塔が切れない位置 */
+  @media (min-aspect-ratio: 3/4) { .ttl-bg { object-fit: contain; object-position: 50% 50%; } }   /* 横長の画面では絵を全部見せる */
+  .ttl-top { position: absolute; left: 0; right: 0; top: calc(9vh + env(safe-area-inset-top)); text-align: center; }
+  .ttl-logo { font-size: clamp(34px, 11vw, 52px); font-weight: 900; letter-spacing: .06em; color: #fff6d8;
+              -webkit-text-stroke: 1.5px #6a3c10; text-shadow: 0 3px 0 #6a3c10, 0 6px 16px rgba(0,0,0,.45); }
+  .ttl-world { margin-top: 8px; font-size: 14px; font-weight: 700; letter-spacing: .2em; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.75); }
+  .ttl-bot { position: absolute; left: 0; right: 0; bottom: calc(7vh + env(safe-area-inset-bottom)); text-align: center; }
+  .ttl-btn { font-family: inherit; padding: 15px 36px; border-radius: 999px; font-size: 19px; font-weight: 800; color: #4a2a00; cursor: pointer;
+             background: linear-gradient(#ffe48a, #f5b733); border: 2px solid #fff3c4; box-shadow: 0 0 0 3px rgba(106,60,16,.55), 0 8px 20px rgba(0,0,0,.4);
+             animation: ttlPulse 2.2s ease-in-out infinite; }
+  .ttl-btn.wait { color: #fff; background: rgba(20,24,50,.55); border-color: rgba(255,255,255,.4); box-shadow: none; font-weight: 600; font-size: 15px; animation: none; cursor: default; }
+  @keyframes ttlPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }   /* 右上のボタンとタイトルが重ならないよう、ボタンの段を空ける（幅の広いスマホでも） */
   .logo { font-size: 30px; font-weight: 800; letter-spacing: 0.04em; }
   .logo .hero { width: 44px; height: 44px; border-radius: 12px; border: 2px solid #f2c45a; vertical-align: -10px; margin-right: 4px;
                 box-shadow: 0 0 14px rgba(255, 180, 70, .55); object-fit: cover; }
@@ -553,7 +574,7 @@ function phaseOf(now) {
 
 // ---- Codex の絵（2026-12-11） ----
 // どの絵があるかは組み立て（build.js）が書き込む。書き込まれていなければ全部手描き。
-var IMG = /*IMG*/{"base":"img/","town":{"0_dawn":1,"0_night":1,"1_dawn":1,"1_night":1,"2_dawn":1,"2_night":1,"3_dawn":1,"3_night":1,"4_dawn":1,"4_night":1,"5_dawn":1,"5_night":1,"6_dawn":1,"6_night":1,"7_dawn":1,"7_night":1,"8_dawn":1,"8_night":1},"hero":{"archer_0":1,"archer_1":1,"archer_2":1,"archer_3":1,"archer_4":1,"mage_0":1,"mage_1":1,"mage_2":1,"mage_3":1,"mage_4":1,"monk_0":1,"monk_1":1,"monk_2":1,"monk_3":1,"monk_4":1,"sword_0":1,"sword_1":1,"sword_2":1,"sword_3":1,"sword_4":1},"face":{"hiyori":1,"homura":1,"hyoga":1,"minato":1,"mugi":1,"sara":1,"shizuku":1,"soyo":1,"tomori":1}}/*IMG*/;
+var IMG = /*IMG*/{"base":"img/","town":{"0_dawn":1,"0_night":1,"1_dawn":1,"1_night":1,"2_dawn":1,"2_night":1,"3_dawn":1,"3_night":1,"4_dawn":1,"4_night":1,"5_dawn":1,"5_night":1,"6_dawn":1,"6_night":1,"7_dawn":1,"7_night":1,"8_dawn":1,"8_night":1},"hero":{"archer_0":1,"archer_1":1,"archer_2":1,"archer_3":1,"archer_4":1,"mage_0":1,"mage_1":1,"mage_2":1,"mage_3":1,"mage_4":1,"monk_0":1,"monk_1":1,"monk_2":1,"monk_3":1,"monk_4":1,"sword_0":1,"sword_1":1,"sword_2":1,"sword_3":1,"sword_4":1},"face":{"hiyori":1,"homura":1,"hyoga":1,"minato":1,"mugi":1,"sara":1,"shizuku":1,"soyo":1,"tomori":1},"title":{"dawn":1,"dusk":1,"night":1}}/*IMG*/;
 // 年齢が上がるほど大きく立たせる（10歳→25歳）
 var HERO_H = [0.70, 0.79, 0.88, 0.95, 1];
 function heroHtml(cls, tier, inPicker) {
@@ -1649,9 +1670,14 @@ function render(g) {
   var mon = +g.month.slice(5, 7);
   var hasWorld = g.world && g.players.length && g.players[0].adv;
   if (hasWorld) { try { h.push('<div class="bgscene">' + sceneHtml(townOf(findPlayer(g, ME) || g.players[0]), phaseOf(g.now), 'bg') + '</div>'); } catch (e) { /* 背景が描けなくても画面は出す */ } }
-  h.push('<header' + (g.world ? ' class="has-btns"' : '') + '>' + (g.world ? (hasWorld ? '<div class="hd-left"><button class="story-btn" data-act="pick">👤 ' + (ME ? esc(ME) : '自分を選ぶ') + '</button></div>' : '') + '<div class="hd-btns"><button class="story-btn" data-act="tutorial">❓ 遊び方</button>' +
-                                '<button class="story-btn" data-act="prologue">📜 物語</button></div>' : '') + '<div class="logo"><img class="hero" src="' + HERO_ICON + '" alt=""> <span class="tx">朝活クエスト</span></div>' +
-         '<div class="sub">' + mon + '月のシーズン ・ ' + esc(g.now) + ' 時点</div></header>');
+  if (g.world) {   // 2026-12-11 ロゴはタイトル画面に任せ、ここは細い帯（名前・記録の時刻・遊び方・物語）
+    h.push('<header class="slim">' + (hasWorld ? '<div class="hd-left"><button class="story-btn" data-act="pick">👤 ' + (ME ? esc(ME) : '自分を選ぶ') + '</button></div>' : '<div></div>') +
+           '<div class="sub">' + esc(String(g.now).slice(5).replace('-', '/')) + '<span class="hd-at"> 時点</span></div>' +
+           '<div class="hd-btns"><button class="story-btn" data-act="tutorial">❓ 遊び方</button><button class="story-btn" data-act="prologue">📜 物語</button></div></header>');
+  } else {   // 冒険が無い古いデータのときは、今までどおりロゴを出す
+    h.push('<header><div class="logo"><img class="hero" src="' + HERO_ICON + '" alt=""> <span class="tx">朝活クエスト</span></div>' +
+           '<div class="sub">' + mon + '月のシーズン ・ ' + esc(g.now) + ' 時点</div></header>');
+  }
 
   // 冒険（アケボノ諸島）と図鑑は先に描いておく（描けたかどうかで、やることの「冒険へ」ボタンを出すか決める）。ここで何か起きても、ほかの欄は出す
   var advHtml = '', dexHtml = '';
@@ -2060,6 +2086,16 @@ try {
   document.getElementById('app').innerHTML = render(DATA);
   liftFixed();
   showTab('home');   // 開いたら「やること」から（2026-12-11 本人「今日なにをすればいいか一目で分かるように」）
+  // 物語・遊び方・ログインボーナスなどは、タイトル画面の「はじめる」を押した後に出す（タイトルが無いときはすぐ）
+  if (TITLE) TITLE.ready(startIntro); else startIntro();
+} catch (e) {
+  [].forEach.call(document.querySelectorAll('body > .bnav, body > .bgscene'), function (x) { x.remove(); });
+  document.getElementById('app').innerHTML = '<div class="err">読み込みに失敗しました：' + esc(e.message) + '</div>';
+  if (TITLE) TITLE.ready(null);
+}
+}
+function startIntro() {
+try {
   // はじめて開いたときだけ物語を流す（この端末で一度見たら、次からは出さない）
   var other = true;
   if (DATA.world && !proSeen()) { try { showPrologue(playerNames()); } catch (e2) { /* 物語が出なくても画面は使える */ } }
@@ -2071,11 +2107,39 @@ try {
   }
   if (START_NOTE) toast(START_NOTE);
   try { secretOpeningLater(function () { try { hyLuckLater(); } catch (e7) { /* 出なくても画面は使える */ } }); } catch (e6) { /* ヒヨリが出なくても画面は使える */ }
-} catch (e) {
-  [].forEach.call(document.querySelectorAll('body > .bnav, body > .bgscene'), function (x) { x.remove(); });
-  document.getElementById('app').innerHTML = '<div class="err">読み込みに失敗しました：' + esc(e.message) + '</div>';
+} catch (e) { /* 物語やお知らせが出なくても画面は使える */ }
 }
+
+// ===== タイトル画面（2026-12-11 本人「アプリみたいに、最初にタイトル→はじめるボタンで始まる」） =====
+// 開くたびに出す（タブの切り替え・描き直しでは出さない）。絵はこの携帯の時計で選ぶ：朝 4〜15時／夕方 16〜18時／夜 19〜翌3時。
+// 夕方・夜の絵がまだ無いときは朝の絵で代わりにする。絵が1枚も無い（Apps Script 版）ときはタイトル画面を出さない。
+// 記録は裏で読み込み、読めたらボタンが押せるようになる。押すとふわっと消えて、物語・遊び方・ログインボーナスなどはその後に出る。
+var TITLE = null;
+function titlePhase(hour) { return hour >= 4 && hour < 16 ? 'dawn' : hour >= 16 && hour < 19 ? 'dusk' : 'night'; }
+function titleImgKey(hour) { var t = (IMG && IMG.title) || {}, p = titlePhase(hour); return t[p] ? p : t.dawn ? 'dawn' : ''; }
+function showTitle() {
+  var k = titleImgKey(new Date().getHours()); if (!k) return null;
+  var box = document.createElement('div');
+  box.className = 'ttl ttl-' + titlePhase(new Date().getHours());
+  box.innerHTML = '<img class="ttl-bg" src="' + IMG.base + 'title_' + k + '.webp" alt="" onerror="this.remove()">' +
+    '<div class="ttl-top"><div class="ttl-logo">朝活クエスト</div><div class="ttl-world">― アケボノ諸島 ―</div></div>' +
+    '<div class="ttl-bot"><button class="ttl-btn wait" type="button">記録を読み込み中…</button></div>';
+  document.body.appendChild(box);
+  var btn = box.querySelector('.ttl-btn'), isReady = false, then = null;
+  btn.addEventListener('click', function () {
+    if (!isReady) return;
+    isReady = false; TITLE = null;
+    box.classList.add('out');
+    // 物語・自分を選ぶなどは、タイトルが消え終わってから出す（2回タップで下の画面を押さないため。checker 12/11）
+    var f = then; then = null;
+    setTimeout(function () { box.remove(); if (f) f(); }, 480);
+  });
+  // 読み込みが長すぎるとき（20秒）も押せるようにする（押すと、その時点の画面やエラーが見える）
+  var guard = setTimeout(function () { if (!isReady) api.ready(null); }, 20000);
+  var api = { ready: function (fn) { clearTimeout(guard); then = fn || null; isReady = true; btn.classList.remove('wait'); btn.textContent = '▶ 冒険をはじめる'; } };
+  return api;
 }
+try { TITLE = showTitle(); } catch (eT) { TITLE = null; }   // 出せなくても画面は使える
 if (DATA) start();
 else {
   // GitHub Pages 版：開いてから記録を受け取る
@@ -2091,6 +2155,7 @@ else {
     .then(function (d) { DATA = d; start(); })
     .catch(function (e) {
       document.getElementById('app').innerHTML = '<div class="err">記録を読み込めませんでした（' + esc(e.message) + '）。少し待って開き直してください。</div>';
+      if (TITLE) TITLE.ready(null);   // タイトル画面のボタンを押せるようにして、この知らせを見せる
     });
   // ホーム画面から開いたアプリは裏で残り続けるので、5分以上たって戻ってきたら読み直す
   var hiddenAt = 0;
