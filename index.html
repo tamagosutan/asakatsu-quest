@@ -108,6 +108,11 @@
   .todo-next.over .s { color: var(--sub); }
   .todo-next .mini-btn, .mrow .mini-btn.go, .exp .mini-btn.go { margin: 8px 0 0; }
   .mini-btn.go { margin-left: 0; display: inline-block; }
+  /* 2026-12-11 グループLINEへ飛ぶボタン（LINEの緑） */
+  /* 行そのものを押すとグループLINEへ（本人「文章の上からタップできるように」）。右の緑の「LINE ›」が目印 */
+  a.mb-link { display: block; color: inherit; text-decoration: none; -webkit-tap-highlight-color: rgba(6,199,85,.25); }
+  a.mb-link:active { opacity: .7; }
+  .mt .line-tag { float: right; margin-left: 6px; padding: 1px 8px; border-radius: 99px; background: #06c755; color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; }
   .todo-prev { font-size: 13px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .mrow { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
   .mrow .mi { flex: none; width: 22px; text-align: center; font-size: 16px; }
@@ -537,6 +542,12 @@ function monCard(m, mode) {
 // ===== 町の景色・勇者の姿・自分を選ぶ・倉庫（2026-12-11 追加） =====
 // 絵は Codex の画像があればそれを使い、無いものはこの中で手描きする（sceneHtml / heroHtml）。町は9か所、時間帯（夜明け・昼・夕方・夜）で空と明かりが変わる。
 var ME_KEY = 'asakatsu-me', CLS_KEY = 'asakatsu-cls-';
+// 2026-12-11 本人「ボタンを押したらグループLINEのトークに飛べたら最高」。LINEには特定のグループを開く正式なリンクが無いので、
+// グループの招待リンクを使う（メンバーが押すとトークに入れることを本人が実機で確認）。公開ページに書くことは本人が了承済み
+// （知らない人も参加できてしまう。来たらグループ設定で招待リンクを作り直し、ここも書き換える）。空ならボタンは出ない。
+var GROUP_LINK = 'https://line.me/ti/g/-YkavVp_Ct';
+function groupLink() { return /^https:\/\/line\.me\/(R\/)?ti\/g2?\/[A-Za-z0-9_\-]+$/.test(GROUP_LINK) ? GROUP_LINK : ''; }
+function lineHref(on) { return on ? groupLink() : ''; }
 var ME = null;        // この携帯で選んだ「自分」
 var BOX_VIEW = null;  // 倉庫で見ている人（null＝自分）
 var CLASSES = [
@@ -1576,21 +1587,23 @@ function todoMissions(g, me, morning) {
         sub: T.wake === 'ok' ? '⭕ 起床成功！' : T.wake === 'ng' ? '✕ 今朝は間に合わなかった。次の朝でとりかえそう' :
              wl ? '<b>' + wd + '</b> の締め切りは過ぎた。遅れても投稿すると、起きた時刻は記録される' :
              (wd ? '<b>' + wd + '</b> までに（目標 ' + esc(T.wakeT) + '）' : '目標の10分後までに') + '。4時〜正午の最初の投稿が起床の報告',
-        body: T.wake === 'ok' ? advBtn('今朝の出会いを見る ›', 'go') : '' });
+        body: T.wake === 'ok' ? advBtn('今朝の出会いを見る ›', 'go') : '', href: lineHref(T.wake === 'wait') });
     }
     if (exOpen) L.push(exRow(E.chosen ? '探検' : '探検の行き先を選ぶ（起床報告までなら間に合う）', who + 'を送り出す。ヒントは冒険タブの長老ムギの話'));
   } else {
     var roll = T.bedT === undefined ? T.bed !== 'wait' || T.wake !== 'wait' : !!(T.bedT || T.wakeT), bd = plus10(T.bedT), bl = bedPast(g, T.bedT);
     L.push({ title: 'LINEで点呼を出す', st: roll ? 'done' : 'todo',
       sub: roll ? (T.bedT || T.wakeT ? '目標 ' + esc(T.bedT || '？') + ' に寝る ・ ' + esc(T.wakeT || '？') + ' に起きる' : '点呼ずみ')
-                : '寝る時刻と起きる時刻の目標を書く。<b>「おやすみ」より先に</b>（おやすみを送った後の点呼は、その夜は受け付けられない）' });
+                : '寝る時刻と起きる時刻の目標を書く。<b>「おやすみ」より先に</b>（おやすみを送った後の点呼は、その夜は受け付けられない）',
+      href: lineHref(!roll) });
     if (E && !E.done) L.push(exRow('探検の行き先を選ぶ', who + 'を送り出す。明日の朝、起床⭕で帰ってくる。ヒントは冒険タブの長老ムギの話'));
     L.push({ title: 'LINEで「おやすみ」を送る', st: T.bed === 'ok' ? 'done' : T.bed === 'ng' ? 'ng' : 'todo',
       sub: T.bed === 'ok' ? '⭕ 就寝成功！ スマホを置こう。<b>このあとLINEに投稿すると、その時刻が寝た時刻になる</b>（✕になることも）' :
            T.bed === 'ng' ? '✕ 今夜は間に合わなかった。明日の夜でとりかえそう' :
            !roll ? '点呼を出してから送る（目標が無いと⭕✕が付かない）' :
            bl ? '<b>' + bd + '</b> の締め切りは過ぎた。それでも送ると、寝た時刻は記録される' :
-           (bd ? '<b>' + bd + '</b> までに（目標 ' + esc(T.bedT) + '）' : '目標の10分後までに') + '。「おやすみ」で始まるメッセージ' });
+           (bd ? '<b>' + bd + '</b> までに（目標 ' + esc(T.bedT) + '）' : '目標の10分後までに') + '。「おやすみ」で始まるメッセージ',
+      href: lineHref(T.bed === 'wait') });
     // おまけ：アイテム（持っているときだけ）
     var it = me.items;
     if (it && g.itemInfo && T.bed === 'wait') {
@@ -1632,8 +1645,9 @@ function renderTodo(g) {
     L.forEach(function (m) {
       var ic = m.st === 'done' ? '<span class="ok">✅</span>' : m.st === 'ng' ? '<span class="ng">✕</span>' : m.st === 'skip' ? '⚠️' : m.st === 'opt' ? (m.ic || '🎒') : '⬜';
       h.push('<div class="mrow' + (m === next ? ' now' : '') + (m.st === 'done' || m.st === 'ng' || m.st === 'skip' ? ' fin' : '') + '"><div class="mi">' + ic + '</div><div class="mb">' +
-             (m === next ? '<div class="nowlab">次はこれ</div>' : '') + '<div class="mt">' + esc(m.title) + '</div>' +
-             '<div class="ms">' + m.sub + '</div>' + (m.body || '') + '</div></div>');
+             (m.href ? '<a class="mb-link" href="' + esc(m.href) + '">' : '') +
+             (m === next ? '<div class="nowlab">次はこれ</div>' : '') + '<div class="mt">' + (m.href ? '<span class="line-tag">LINE ›</span>' : '') + esc(m.title) + '</div>' +
+             '<div class="ms">' + m.sub + '</div>' + (m.href ? '</a>' : '') + (m.body || '') + '</div></div>');
     });
     h.push('</div>');
   }
