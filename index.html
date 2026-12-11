@@ -122,6 +122,7 @@
   .mon .ds { font-size: 11px; color: var(--sub); margin-top: 3px; line-height: 1.5; }
   .mon.rare { background: linear-gradient(135deg, rgba(255,215,0,0.18), rgba(167,139,250,0.18)); border: 1px solid rgba(255,215,0,0.45); }
   .sil { filter: brightness(0) invert(1); opacity: 0.55; text-shadow: none; }
+  .dx .ic.mystery { font-size: 18px; border-width: 1.5px; }
   .ic.mystery { display: inline-flex; align-items: center; justify-content: center; width: 1.25em; height: 1.25em; border-radius: 50%;
     background: rgba(255,255,255,0.08); border: 2px dashed rgba(255,255,255,0.25); color: rgba(255,255,255,0.55); font-weight: 700; font-size: 34px; line-height: 1; text-shadow: none; }
   .sil.glow { filter: brightness(0) invert(1) drop-shadow(0 0 8px #ffd34d); opacity: 0.8; }
@@ -245,9 +246,48 @@
   .exp-h { font-weight: 700; font-size: 14px; margin-top: 6px; }
   .exp-h small { font-weight: 400; font-size: 11px; }
   .exp .talk { margin-top: 8px; }
+  /* 話す人の顔（2026-12-11 長老ムギ） */
+  .talk.has-face { display: flex; gap: 10px; align-items: flex-start; }
+  .talk .face { width: 52px; height: 52px; flex: none; border-radius: 50%; object-fit: cover; object-position: 50% 20%;
+    background: radial-gradient(circle at 50% 40%, rgba(255,214,140,0.35), rgba(255,255,255,0.06)); border: 2px solid rgba(255,214,140,0.55); }
   .exp-res { padding: 10px 12px; border-radius: 14px; background: rgba(255,179,71,0.12); font-size: 13px; line-height: 1.6; margin-bottom: 6px; }
   .exp-res.muted { background: rgba(255,255,255,0.05); }
   .exp-find { margin: 4px 0; font-size: 14px; }
+  /* 秘密の扉（2026-12-11） */
+  .exp-clue { margin-top: 8px; padding: 9px 11px; border-radius: 12px; border: 1.5px solid rgba(255,211,77,0.7); background: rgba(255,211,77,0.1); }
+  .exp-sec { margin-top: 6px; }
+  .chirin { margin: 8px 0 4px; padding: 9px 12px; border-radius: 12px; background: rgba(20,16,50,0.75); border: 1px solid rgba(160,150,255,0.35); font-size: 13.5px; }
+  .card.secret h2 small { font-weight: 400; }
+  .card.secret.open { border: 1.5px solid rgba(255,211,77,0.6); }
+  .clues { display: grid; gap: 6px; margin-top: 6px; }
+  .clue { display: flex; gap: 10px; align-items: center; padding: 7px 10px; border-radius: 12px; background: rgba(255,255,255,0.05); font-size: 13px; }
+  .clue.got { background: rgba(255,211,77,0.1); }
+  .clue .ci { width: 34px; height: 34px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 20px; border: 1.5px dashed rgba(255,255,255,0.35); }
+  .clue.got .ci { border: 1.5px solid rgba(255,211,77,0.7); }
+  .clue .muted { font-size: 11.5px; }
+  .stop.sub { margin-left: 22px; cursor: pointer; }
+  .memento { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: rgba(255,211,77,0.1); border: 1px solid rgba(255,211,77,0.4); font-size: 13px; }
+  .memento .ic { font-size: 28px; }
+  .pick.room .room-bg { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.22; pointer-events: none; }
+  .pick.room .pk-in { position: relative; }
+  .mons.one { justify-content: center; } .mons.one .mon { flex: 0 1 190px; }
+  .op { position: fixed; inset: 0; z-index: 1003; background: #0b0a22; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; overflow: hidden; }
+  .op-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 1.6s ease; }
+  .op-bg.n { opacity: 0.85; } .op-bg.d { opacity: 0; }
+  .op.dawn .op-bg.n { opacity: 0; } .op.dawn .op-bg.d { opacity: 0.9; }
+  .op-in { position: relative; z-index: 2; padding: 0 22px; max-width: 460px; animation: opIn 0.9s ease; }
+  .op-big { font-size: 40px; font-weight: 800; letter-spacing: 0.08em; text-shadow: 0 0 18px rgba(180,170,255,0.8); }
+  .op-big.gold { color: #ffd34d; text-shadow: 0 0 22px rgba(255,200,80,0.9); }
+  .op-sm { margin-top: 10px; font-size: 15px; text-shadow: 0 1px 6px rgba(0,0,0,0.8); }
+  .op-cards { display: flex; gap: 10px; justify-content: center; margin-top: 16px; }
+  .op-card { width: 92px; padding: 12px 6px; border-radius: 14px; background: rgba(30,24,70,0.85); border: 1.5px solid rgba(255,211,77,0.7);
+    display: flex; flex-direction: column; gap: 4px; opacity: 0; animation: opCard 0.6s ease forwards; }
+  .op-card span { font-size: 30px; } .op-card b { font-size: 12.5px; } .op-card small { font-size: 12px; color: #ffd34d; }
+  .op .mons { margin-top: 12px; } .op .mon { background: rgba(30,24,70,0.85); }
+  .op-tap { position: absolute; bottom: 40px; left: 0; right: 0; z-index: 2; font-size: 12px; color: rgba(255,255,255,0.55); }
+  @keyframes opIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes opCard { from { opacity: 0; transform: translateY(20px) scale(0.9); } to { opacity: 1; transform: none; } }
   .exp-copy { margin-top: 8px; }
   .exp-prev { font-size: 12px; margin-bottom: 4px; }
   .exp-go { margin-top: 8px; font-size: 13px; }
@@ -342,6 +382,29 @@
     border-radius: 22px; padding: 22px 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.4); animation: tin 0.45s ease; }
   @keyframes tin { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
   .tut .ti { font-size: 46px; text-align: center; line-height: 1.1; }
+  /* 案内役のウサギ「ヒヨリ」（2026-12-11） */
+  .hy-row { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 8px; }
+  .hy-img { width: 76px; height: 76px; flex: none; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.35)); }
+  .hy-bub { position: relative; flex: 1; padding: 8px 11px; border-radius: 14px; background: rgba(255,255,255,0.12); font-size: 13px; line-height: 1.55; text-align: left; margin-bottom: 10px; }
+  .hy-bub::before { content: ''; position: absolute; left: -7px; bottom: 12px; border: 7px solid transparent; border-right-color: rgba(255,255,255,0.12); border-left: 0; }
+  .hy-bub b.hy-n { display: block; font-size: 11px; color: #ffd34d; margin-bottom: 1px; }
+  .hy-luck { position: fixed; left: 50%; bottom: 84px; z-index: 900; width: min(92%, 440px); transform: translateX(-50%);
+    display: flex; align-items: flex-end; gap: 6px; padding: 10px 12px 10px 6px; border-radius: 18px;
+    background: linear-gradient(135deg, rgba(60,44,110,0.97), rgba(110,60,90,0.97)); border: 1.5px solid rgba(255,211,77,0.6);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.45); animation: hyIn 0.5s cubic-bezier(.3,1.6,.5,1); cursor: pointer; }
+  .hy-luck .hy-img { width: 84px; height: 84px; animation: hyHop 1.2s ease-in-out 0.4s 2; }
+  .hy-luck .hy-bub { margin-bottom: 6px; font-size: 13.5px; }
+  .hy-luck .x { position: absolute; top: 4px; right: 10px; color: rgba(255,255,255,0.5); font-size: 13px; }
+  @keyframes hyIn { from { transform: translate(-50%, 40px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+  @keyframes hyHop { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-14px) rotate(-4deg); } 60% { transform: translateY(0); } }
+  .hy-pet { position: fixed; right: max(8px, calc(50% - 252px)); bottom: 78px; z-index: 45; width: 58px; height: 58px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; animation: hyBob 3.2s ease-in-out infinite; }
+  .hy-pet img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.45)); }
+  @keyframes hyBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  .hy-say { position: fixed; right: max(12px, calc(50% - 248px)); bottom: 142px; z-index: 46; max-width: min(78%, 300px); padding: 9px 12px; border-radius: 14px;
+    background: rgba(40,32,80,0.97); border: 1px solid rgba(255,211,77,0.5); font-size: 13px; line-height: 1.55; box-shadow: 0 6px 18px rgba(0,0,0,0.4); }
+  .hy-say::after { content: ''; position: absolute; right: 22px; bottom: -7px; border: 7px solid transparent; border-top-color: rgba(40,32,80,0.97); border-bottom: 0; }
+  .hy-say b { color: #ffd34d; font-size: 11px; display: block; }
   .tut h3 { margin: 8px 0 12px; text-align: center; font-size: 21px; color: #ffd34d; }
   .tut .tb { color: #ece8ff; font-size: 15px; line-height: 1.75; }
   .tut .tb b { color: #fff; }
@@ -392,6 +455,7 @@ function nextDay(s) {
   return d.getUTCFullYear() + '-' + (d.getUTCMonth() + 1) + '-' + d.getUTCDate();
 }
 function monCard(m, mode) {
+  if (m.hiddenForMe) return '<div class="mon"><span class="ic mystery">？</span><div class="mn muted">？？？</div><div class="stars">' + UNKNOWN_NOTE + '</div></div>';
   // mode: 'shadow'（夜の影）/ 'gone'（逃した影）/ 'met'（出会った）
   if (mode === 'shadow' && m.lit) {   // ランタンで正体が見えている
     return '<div class="mon' + (m.rare ? ' rare' : '') + '"><span class="ic">' + esc(m.icon) + '</span>' +
@@ -408,7 +472,7 @@ function monCard(m, mode) {
          '<div class="stars' + (m.rare ? ' r' : '') + '">' + (m.rare ? '★★★ レア' : '★') + (m.isNew ? '' : ' ・ ' + m.count + '回目') + '</div>' +
          (m.bonus ? '<div class="hint">全員達成の光に誘われて現れた！</div>' : '') +
          (m.bread ? '<div class="hint">🍞 パンの香りで来た</div>' : '') +
-         (m.explore ? '<div class="hint">🧭 探検の結末で会えた</div>' : '') +
+         (m.secret ? '<div class="hint">🔔 井戸の底から会いに来た</div>' : m.explore ? '<div class="hint">🧭 探検の結末で会えた</div>' : '') +
          '<div class="ds">' + esc(m.desc) + '</div></div>';
 }
 // ===== 町の景色・勇者の姿・自分を選ぶ・倉庫（2026-12-11 追加） =====
@@ -451,7 +515,7 @@ function phaseOf(now) {
 
 // ---- Codex の絵（2026-12-11） ----
 // どの絵があるかは組み立て（build.js）が書き込む。書き込まれていなければ全部手描き。
-var IMG = /*IMG*/{"base":"img/","town":{"0_dawn":1,"0_night":1,"1_dawn":1,"1_night":1,"2_dawn":1,"2_night":1,"3_dawn":1,"3_night":1,"4_dawn":1,"4_night":1,"5_dawn":1,"5_night":1,"6_dawn":1,"6_night":1,"7_dawn":1,"7_night":1,"8_dawn":1,"8_night":1},"hero":{"archer_0":1,"archer_1":1,"archer_2":1,"archer_3":1,"archer_4":1,"mage_0":1,"mage_1":1,"mage_2":1,"mage_3":1,"mage_4":1,"monk_0":1,"monk_1":1,"monk_2":1,"monk_3":1,"monk_4":1,"sword_0":1,"sword_1":1,"sword_2":1,"sword_3":1,"sword_4":1}}/*IMG*/;
+var IMG = /*IMG*/{"base":"img/","town":{"0_dawn":1,"0_night":1,"1_dawn":1,"1_night":1,"2_dawn":1,"2_night":1,"3_dawn":1,"3_night":1,"4_dawn":1,"4_night":1,"5_dawn":1,"5_night":1,"6_dawn":1,"6_night":1,"7_dawn":1,"7_night":1,"8_dawn":1,"8_night":1},"hero":{"archer_0":1,"archer_1":1,"archer_2":1,"archer_3":1,"archer_4":1,"mage_0":1,"mage_1":1,"mage_2":1,"mage_3":1,"mage_4":1,"monk_0":1,"monk_1":1,"monk_2":1,"monk_3":1,"monk_4":1,"sword_0":1,"sword_1":1,"sword_2":1,"sword_3":1,"sword_4":1},"face":{"hiyori":1,"mugi":1}}/*IMG*/;
 // 年齢が上がるほど大きく立たせる（10歳→25歳）
 var HERO_H = [0.70, 0.79, 0.88, 0.95, 1];
 function heroHtml(cls, tier, inPicker) {
@@ -660,11 +724,19 @@ function sceneBox(g, p, big, uid) {
 }
 
 // 守り人のひとこと
+// 話す人の顔（絵があれば吹き出しの左に丸く出す。無ければ今までどおり文字だけ）
+var GUARD_FACE = { '長老ムギ': 'mugi' };
+function talkHtml(who, body) {
+  var f = GUARD_FACE[who];
+  if (!f || !IMG.face || !IMG.face[f]) return '<div class="talk"><b>' + esc(who) + '</b>' + body + '</div>';
+  return '<div class="talk has-face"><img class="face" src="' + IMG.base + 'face_' + f + '.webp" alt="' + esc(who) + '" onerror="this.remove()">' +
+         '<div><b>' + esc(who) + '</b>' + body + '</div></div>';
+}
 function guardTalk(p) {
   var c = p.adv.cur;
   if (!c.trial) return '<div class="talk"><b>塔の扉</b>「3人のかけら8つがそろった朝、扉は開く……」</div>';
-  if (!c.passed) return '<div class="talk"><b>' + esc(c.guard) + '</b>「わしの試練は<b>' + esc(c.trial) + '</b>じゃ。」</div>';
-  return '<div class="talk"><b>' + esc(c.guard) + '</b>「よくやった、' + esc(c.shard) + 'を持っていけ。次の町への道は Lv' + c.nextLv + ' で開く。あと' + c.toNext + '点じゃ。」</div>';
+  if (!c.passed) return talkHtml(c.guard, '「わしの試練は<b>' + esc(c.trial) + '</b>じゃ。」');
+  return talkHtml(c.guard, '「よくやった、' + esc(c.shard) + 'を持っていけ。次の町への道は Lv' + c.nextLv + ' で開く。あと' + c.toNext + '点じゃ。」');
 }
 
 // 自分の町（冒険のいちばん上）
@@ -714,7 +786,124 @@ function encHtml(g, p, mine) {
   return h.join('');
 }
 // ===== 相棒と夜明けの探検（2026-12-11） =====
-function exInfo(g, id) { var l = g.exploreInfo || []; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return { icon: '', name: '' }; }
+function exInfo(g, id) {
+  var l = g.exploreInfo || []; for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i];
+  if (g.secret && g.secret.well && g.secret.well.id === id) return g.secret.well;   // 🪣 井戸（秘密の扉）
+  return { icon: '', name: '' };
+}
+// ===== 3人で開ける秘密の扉「ヒノデ村の井戸」（2026-12-11 仕様案_3人で開ける秘密の扉.md） =====
+// 自分から見てよい謎の進み具合：自分の起床判定が出るまで、今朝の仲間の発見（と扉）は伏せる（探検と同じ決まり）
+function secretView(g) {
+  var S = g && g.secret; if (!S) return null;
+  var me = ME && findPlayer(g, ME), hideFrom = me && me.adv && me.adv.tonight.state === 'teaser' ? me.adv.tonight.date : '';
+  var vis = function (c) { return c.night && !(hideFrom && c.night >= hideFrom && c.by !== ME); };
+  var clues = S.clues.map(function (c) { return vis(c) ? c : { id: c.id, icon: c.icon, name: c.name, dest: c.dest, by: '', night: '', hidden: !!c.night }; });
+  var opened = S.opened && !(hideFrom && S.opened >= hideFrom) ? S.opened : '';
+  return { S: S, clues: clues, opened: opened, any: clues.some(function (c) { return c.night; }) };
+}
+// その人が持っている手がかり（見てよい分だけ）
+function cluesOf(g, name) { var v = secretView(g); return v ? v.clues.filter(function (c) { return c.by === name; }) : []; }
+// 手がかりの結果（探検の結果の下に付ける）
+function exSecretHtml(g, o, mine) {
+  var x = o && o.secret; if (!x) return '';
+  if (x.kind === 'beaten') return '<div class="muted exp-sec">' + (x.id === 'hollow' ? '🪣 先に誰かが井戸をのぞいて、扉を開けたようだ' : '🗝️ 先に誰かが拾っていったようだ……足あとが残っている') + '</div>';
+  if (x.kind === 'late') return '<div class="muted exp-sec">🕳️ 井戸の扉は、もう開いていた。地図のヒノデ村から隠し部屋へ行ける</div>';
+  if (x.kind === 'quiet') return '<div class="muted exp-sec">🪣 井戸の底は、しんと静まりかえっていた</div>';
+  var open = x.id === 'hollow';
+  return '<div class="exp-clue"><div class="exp-h">🗝️ 手がかりを見つけた！「' + esc(x.icon) + ' ' + esc(x.name) + '」</div>' +
+    '<div class="exp-find">「' + esc(x.text) + '」</div>' +
+    (open ? '<div>🕳️ <b>井戸の下の隠し部屋</b>が開いた！</div><button class="mini-btn" data-act="room" style="margin-top:6px">隠し部屋へ</button> ' : '<div class="muted">🗝️ 手がかり帳に書いた。仲間にも知らせよう</div>') +
+    (mine && navigator.clipboard ? '<button class="mini-btn exp-copy" data-copy="' + esc(x.copy) + '">LINEに貼る文をコピー</button>' : '') + '</div>';
+}
+// 報酬の子（スズノコ）：自分が会っていれば姿、まだなら「？」（仲間の図鑑の決まりと同じ）
+function secretMonHtml(g) {
+  var v = secretView(g), me = ME && findPlayer(g, ME); if (!v) return '';
+  var seen = me && me.adv && me.adv.seenIds.indexOf(v.S.creature) >= 0;
+  var c = null; (me && me.adv ? me.adv.exploreDex : []).forEach(function (e) { if (e.id === v.S.creature) c = e; });
+  return seen && c ? monCard({ icon: c.icon, name: c.name, desc: c.desc, rare: true, count: c.count, secret: true }, 'met')
+                   : '<div class="mon"><span class="ic mystery">？</span><div class="mn muted">？？？</div><div class="stars">起床⭕の朝に会いに来る</div></div>';
+}
+// 扉を開けた人数（2人で開けたときに「3人」と言わない）
+function openersOf(v) {
+  var n = {}; v.clues.forEach(function (c) { if (c.by) n[c.by] = 1; });
+  var k = Object.keys(n).length; return k === 3 ? '3人' : k === 2 ? '2人' : k === 1 ? '1人' : 'みんな';
+}
+function secretCopy(v) {
+  return '【朝活クエスト】🔔ヒノデ村の井戸の隠し部屋が開いた！ ' + v.clues.map(function (c) { return c.icon + c.name + '：' + c.by + '(' + md(nextDay(c.night)) + ')'; }).join(' ');
+}
+// 隠し部屋の画面（地図・手がかり帳・結果のボタンから）
+function showRoom(g) {
+  var v = secretView(g); if (!v || !v.opened || document.querySelector('.pick.room')) return;
+  var box = document.createElement('div'); box.className = 'pick room';
+  var bg = IMG.town['0_night'] ? '<img class="room-bg" src="' + IMG.base + 'town0_night.jpg" alt="">' : '';
+  box.innerHTML = bg + '<div class="pk-in"><h3>🕳️ ' + esc(v.S.room.name) + '</h3>' +
+    talkHtml('長老ムギ', '「ここに来たのは、わしの若いころ以来じゃ……みんな、よくやったのう」') +
+    '<div class="region">📜 みんなの記録</div><div class="clues">' + v.clues.map(function (c) {
+      var X = exInfo(g, c.dest);
+      return '<div class="clue got"><span class="ci">' + esc(c.icon) + '</span><div><b>' + esc(c.name) + '</b>　' + esc(c.by) + '<div class="muted">' + md(nextDay(c.night)) + 'の朝・' + esc(X.icon) + esc(X.name) + '</div></div></div>';
+    }).join('') + '</div><div class="muted" style="margin-top:6px">扉が開いた朝：' + md(nextDay(v.opened)) + '</div>' +
+    '<div class="region">🎁 ここでしか会えない子</div><div class="mons one">' + secretMonHtml(g) + '</div>' +
+    '<div class="region">🏅 記念品</div><div class="memento"><span class="ic">' + esc(v.S.memento.icon) + '</span><div><b>' + esc(v.S.memento.name) + '</b><div class="muted">' + esc(v.S.memento.desc) + '（倉庫に飾ってある）</div></div></div>' +
+    '<div class="muted" style="margin-top:12px">壁のすみに、キリノ谷の地図の切れはしが貼ってある……（つづく）</div>' +
+    (navigator.clipboard ? '<button class="mini-btn exp-copy" data-copy="' + esc(secretCopy(v)) + '">LINEに貼る文をコピー</button>' : '') +
+    '<button class="mini-btn room-close" style="margin:14px auto 0;display:block;padding:8px 22px">もどる</button></div>';
+  box.addEventListener('click', function (ev) { if (ev.target.closest('.room-close')) box.remove(); });
+  document.body.appendChild(box);
+}
+// 扉が開いた瞬間の演出（その携帯で1回だけ）：夜の村 → チリン → 3人の手がかり → 夜明け → 報酬
+function showOpening(g, done) {
+  var v = secretView(g);
+  var bgN = IMG.town['0_night'] ? '<img class="op-bg n" src="' + IMG.base + 'town0_night.jpg" alt="">' : '';
+  var bgD = IMG.town['0_dawn'] ? '<img class="op-bg d" src="' + IMG.base + 'town0_dawn.jpg" alt="">' : '';
+  var steps = [
+    '<div class="op-big">チリン……</div><div class="op-sm">ヒノデ村の井戸の底で、鈴が鳴った</div>',
+    '<div class="op-sm">3つの手がかりが、ひとつになる</div><div class="op-cards">' + v.clues.map(function (c, i) {
+      return '<div class="op-card" style="animation-delay:' + (0.25 + i * 0.55) + 's"><span>' + esc(c.icon) + '</span><b>' + esc(c.name) + '</b><small>' + esc(c.by) + '</small></div>'; }).join('') + '</div>',
+    '<div class="op-big gold">扉が開いた！</div><div class="op-sm">井戸の下に、隠し部屋が現れた</div>',
+    '<div class="op-sm">部屋の奥で、小さな鈴の精が目を覚ました</div><div class="mons one">' + secretMonHtml(g) + '</div>' +
+      '<div class="op-sm" style="margin-top:10px">🏅 記念品「' + esc(v.S.memento.name) + '」を手に入れた</div>' +
+      (navigator.clipboard ? '<button class="mini-btn exp-copy" data-copy="' + esc(secretCopy(v)) + '">LINEに貼る文をコピー</button>' : '')
+  ];
+  var box = document.createElement('div'); box.className = 'op';
+  box.innerHTML = bgN + bgD + '<div class="op-in"></div><div class="op-tap">タップで進む</div>';
+  var inner = box.querySelector('.op-in'), k = 0;
+  function show() {
+    inner.innerHTML = steps[k]; inner.style.animation = 'none'; void inner.offsetWidth; inner.style.animation = '';
+    box.classList.toggle('dawn', k >= 2);
+    box.querySelector('.op-tap').textContent = k === steps.length - 1 ? 'タップで閉じる' : 'タップで進む';
+  }
+  box.addEventListener('click', function (ev) {
+    if (ev.target.closest('[data-copy]')) return;   // コピーのボタンでは閉じない
+    if (++k < steps.length) show(); else { box.remove(); if (done) done(true); }
+  });
+  document.body.appendChild(box);
+  show();
+}
+// 開いたあと最初に開いたとき、演出を出してからヒヨリ（物語・遊び方・ログボが閉じるのを待つ）
+function secretOpeningLater(next) {
+  var v = secretView(DATA), key = v && v.opened && ME ? 'secret:' + v.S.id + ':' + v.opened + ':' + ME : '';
+  if (!key || hySeen(key)) { next(); return; }
+  var tries = 0;
+  (function wait() {
+    if (document.querySelector('.pick, .tut, .pro')) { if (++tries < 120) setTimeout(wait, 1000); else next(); return; }
+    hyMark(key);
+    showOpening(DATA, function () { next(); });
+  })();
+}
+// 冒険の上の「手がかり帳」（最初の手がかりが見えてから）。扉が開いたら隠し部屋への入口になる
+function secretBoardHtml(g) {
+  var v = secretView(g); if (!v || !v.any) return '';
+  if (v.opened) return '<div class="card secret open"><h2>🕳️ 井戸の下の隠し部屋 <small>' + md(nextDay(v.opened)) + 'の朝に開いた</small></h2>' +
+    '<div class="muted">' + v.clues.map(function (c) { return esc(c.icon) + ' ' + esc(c.by); }).join('　') + '</div>' +
+    '<button class="mini-btn" data-act="room" style="margin-top:8px">隠し部屋へ</button></div>';
+  return '<div class="card secret"><h2>🗝️ ' + esc(v.S.title) + ' <small>みんなの手がかり帳</small></h2><div class="clues">' +
+    v.clues.map(function (c) {
+      var X = exInfo(g, c.dest);
+      return '<div class="clue' + (c.night ? ' got' : '') + '"><span class="ci">' + (c.night ? esc(c.icon) : '？') + '</span><div><b>' + (c.night ? esc(c.name) : c.id === 'hollow' ? '井戸の底' : '？？？') + '</b>' +
+        '<div class="muted">' + (c.night ? esc(c.by) + '（' + md(nextDay(c.night)) + 'の朝・' + esc(X.icon) + esc(X.name) + '）' : c.id === 'hollow' ? 'まだ閉ざされている' : 'まだ見つかっていない') + '</div></div></div>';
+    }).join('') + '</div></div>';
+}
+
 function pnOf(pt) { return pt ? esc(pt.icon) + ' ' + esc(pt.name) : '🗡️ 勇者'; }
 function hourOf(g) { return +String(g.now || '').slice(11, 13); }
 // 自分（ME）の起床判定がもう出ているか（仲間の発見を見せてよいか）
@@ -732,7 +921,12 @@ function exResultHtml(g, o, mine) {
     return '<div class="exp-res"><div class="exp-h">' + (o.state === 'finale' ? '🎉 ' : '🐾 ') + pn + 'が ' + esc(E.icon) + esc(E.name) + 'から帰ってきた！</div>' +
       '<div class="exp-find">「' + esc(o.find.text) + '」</div>' +
       '<div class="muted">' + (o.state === 'finale' ? '✨ ' + esc(o.find.short) + 'が、今朝の出会いに来ている（下を見てね）' : '📓 探検ノートに書いた（' + esc(E.name) + ' ' + (o.step + 1) + '/3）') + '</div>' +
-      (mine && navigator.clipboard ? '<button class="mini-btn exp-copy" data-copy="' + esc(copy) + '">LINEに貼る文をコピー</button>' : '') + '</div>';
+      (mine && navigator.clipboard ? '<button class="mini-btn exp-copy" data-copy="' + esc(copy) + '">LINEに貼る文をコピー</button>' : '') + exSecretHtml(g, o, mine) + '</div>';
+  }
+  if (o.state === 'walk' || o.state === 'well') {
+    var sec = exSecretHtml(g, o, mine);
+    return '<div class="exp-res' + (sec && o.secret.kind === 'clue' ? '' : ' muted') + '">' + pn + (o.state === 'well' ? 'が 🪣井戸をのぞいてきた。' : 'が ' + esc(E.icon) + esc(E.name) + 'をひと回りしてきた。') +
+      (sec || (o.state === 'walk' ? '<div class="muted">今日は静かだった。</div>' : '')) + '</div>';
   }
   if (o.state === 'stay') return '<div class="exp-res muted">' + pn + 'は村でお留守番していた。ムギ「今夜こそ、どっちへ行く？」</div>';
   if (o.state === 'late') return '<div class="exp-res muted">' + pn + 'は帰ってきたけど、ねぼけて何を見たか忘れてしまった……（今夜、同じ場所をもう一度選べる）</div>';
@@ -744,7 +938,9 @@ function exPrevLine(g, o) {
   if (!o) return '';
   var E = exInfo(g, o.dest), pn = pnOf(o.partner);
   var t = o.state === 'found' || o.state === 'finale' ? pn + 'が' + esc(E.icon) + esc(E.name) + 'で「' + esc(o.find.short) + '」' + (o.state === 'finale' ? 'に出会った' : 'を見つけた')
+        : o.state === 'walk' ? pn + 'は' + esc(E.icon) + esc(E.name) + 'をひと回りした' : o.state === 'well' ? pn + 'は🪣井戸をのぞいた'
         : o.state === 'stay' ? 'お留守番' : o.state === 'late' ? pn + 'はねぼけて忘れた' : o.state === 'noreport' ? pn + 'はまだ帰っていない' : '';
+  if (t && o.secret && o.secret.kind === 'clue') t += '（🗝️ ' + esc(o.secret.icon) + esc(o.secret.name) + 'を見つけた）';
   return t ? '<div class="muted exp-prev">昨夜の探検：' + t + '</div>' : '';
 }
 function exploreHtml(g, p) {
@@ -755,11 +951,13 @@ function exploreHtml(g, p) {
   if (judged) h.push(exResultHtml(g, E.now, mine));                    // 朝：昨夜送り出した結果
   else if (!(morning && E.now && E.now.state === 'away')) h.push(exPrevLine(g, E.prev));   // 帰りを待つ朝は、下の「◯◯にいる」で伝える
   if (E.done) {
-    h.push('<div class="exp-h">🧭 探検</div><div class="talk">長老ムギ「今は静かじゃ……また何か聞こえたら教えよう」</div></div>');
+    var sv0 = secretView(g);
+    h.push('<div class="exp-h">🧭 探検</div>' + talkHtml('長老ムギ', sv0 && sv0.opened ? '「井戸の下に、あんな部屋があったとはのう。地図を見てごらん」' : '「今は静かじゃ……また何か聞こえたら教えよう」') + '</div>');
     return h.join('');
   }
+  if (E.chirin) h.push('<div class="chirin">🌙 井戸の底から、ときどき <b>チリン……</b>と音がする。</div>');
   h.push('<div class="exp-h">🧭 ' + md(E.target) + 'の夜の探検' + (!judged && morning ? ' <small class="muted">（起床報告まで選べる）</small>' : '') + '</div>');
-  h.push('<div class="talk">長老ムギ「' + E.hints.map(esc).join('。<br>') + '」</div>');
+  if (E.hints.length) h.push(talkHtml('長老ムギ', '「' + E.hints.map(esc).join('。<br>') + '」'));
   if (E.chosen) {
     var C = exInfo(g, E.chosen);
     h.push('<div class="exp-go">' + pnOf(E.chosenPartner) + (!judged && morning
@@ -783,36 +981,83 @@ function mateExplore(g, p) {
   if (judged && o) {
     var X = exInfo(g, o.dest);
     if (o.state === 'found' || o.state === 'finale') return iWoke(g) ? esc(X.icon) + ' ' + esc(o.find.short) : esc(X.icon) + ' ？（自分が起きると見える）';
+    if (o.state === 'walk' || o.state === 'well') return iWoke(g) ? esc(X.icon) + (o.secret && o.secret.kind === 'clue' ? ' 🗝️' + esc(o.secret.icon) + esc(o.secret.name) : (o.state === 'well' ? ' 井戸' : ' 散歩')) : esc(X.icon) + ' ？（自分が起きると見える）';
     return o.state === 'stay' ? '🏠 お留守番' : o.state === 'before' ? '' : '💤 収穫なし';
   }
   if (o && o.state === 'away') return esc(exInfo(g, o.dest).icon) + ' 探検中';
   return E.chosen ? esc(exInfo(g, E.chosen).icon) + ' 探検中' : '';
 }
-// 自分の起床判定が出るまで、仲間の探検の分（結末の子・今朝の発見・進み具合・気配の数）を伏せた写しを返す
-// （checker 指摘 2026-12-11：仲間カード・倉庫・図鑑・最近の出会いから結末が分かってしまっていた）
+// 仲間のデータを、自分（ME）から見てよい形にした写しを返す。仲間カード・仲間の倉庫と図鑑はこれを通して描く
+// ①自分の起床判定が出るまで、仲間の探検の分（結末の子・今朝の発見・進み具合・気配の数）を伏せる（checker 指摘 2026-12-11）
+// ②自分がまだ会っていない子は、仲間が会っていても「？」にする（2026-12-11 本人「自分がゲットしてないやつは他の人の図鑑でも見れないように」）
+//   ※画面で伏せるだけ。公開データ（?json=1）には全員分が入っている
 function maskMate(g, p) {
-  if (!p || !p.adv || !ME || p.name === ME || iWoke(g)) return p;
+  if (!p || !p.adv || !ME || p.name === ME) return p;
   var q = JSON.parse(JSON.stringify(p)), a = q.adv, E = q.explore;
-  a.tonight.slots = (a.tonight.slots || []).filter(function (s) { return !s.explore; });
-  var o = E && E.now;
-  if (o && a.tonight.state !== 'teaser' && (o.state === 'found' || o.state === 'finale')) {
-    E.progress[o.dest] = Math.max(0, E.progress[o.dest] - 1);
-    E.notebook = E.notebook.filter(function (n) { return n.night !== o.night; });
-    if (o.state === 'finale' && o.creature) {
-      a.recent = (a.recent || []).filter(function (r) { return !(r.explore && r.date === o.night); });
-      var drop = function (e) {
-        if (e.id !== o.creature || !e.count) return e;
-        e.count--;
-        if (e.count) return e;
-        a.seenCount--;
-        a.seenIds = a.seenIds.filter(function (id) { return id !== o.creature; });
-        return { icon: e.icon, name: '', desc: '', rare: e.rare, count: 0 };
-      };
-      a.dex.forEach(function (r) { r.entries = r.entries.map(drop); });
-      a.exploreDex = (a.exploreDex || []).map(drop);
+  if (!iWoke(g)) {
+    a.tonight.slots = (a.tonight.slots || []).filter(function (s) { return !s.explore; });
+    var o = E && E.now;
+    if (o && a.tonight.state !== 'teaser' && (o.state === 'found' || o.state === 'finale')) {
+      E.progress[o.dest] = Math.max(0, E.progress[o.dest] - 1);
+      E.notebook = E.notebook.filter(function (n) { return n.night !== o.night; });
+      if (o.state === 'finale' && o.creature) {
+        a.recent = (a.recent || []).filter(function (r) { return !(r.explore && r.date === o.night); });
+        dropMet(a, o.creature);
+      }
+    }
+    // 秘密の扉の子（スズノコ）：自分がまだ起きていない朝に会った分は伏せる
+    var me0 = findPlayer(g, ME), hf = me0 && me0.adv ? me0.adv.tonight.date : '', sc = g.secret && g.secret.creature;
+    if (sc && hf && (a.recent || []).some(function (r) { return r.id === sc && r.date >= hf; })) {
+      a.recent = a.recent.filter(function (r) { return !(r.id === sc && r.date >= hf); });
+      dropMet(a, sc);
     }
   }
+  var me = findPlayer(g, ME);
+  if (me && me.adv) hideUnknown(q, me.adv.seenIds);
   return q;
+}
+// 仲間の記録から、ある子との出会いを1回分へらす（0回になったら図鑑から外す）
+function dropMet(a, id) {
+  var drop = function (e) {
+    if (e.id !== id || !e.count) return e;
+    e.count--;
+    if (e.count) return e;
+    a.seenCount--;
+    a.seenIds = a.seenIds.filter(function (x) { return x !== id; });
+    return { icon: '', name: '', desc: '', rare: false, count: 0 };
+  };
+  a.dex.forEach(function (r) { r.entries = r.entries.map(drop); });
+  a.exploreDex = (a.exploreDex || []).map(drop);
+}
+var UNKNOWN_NOTE = '自分が会うと見える';
+function hideUnknown(q, seenIds) {
+  var known = {}; (seenIds || []).forEach(function (id) { known[id] = true; });
+  function un(id) { return !!id && !known[id]; }
+  var a = q.adv, E = q.explore;
+  function blank(e) { return un(e.id) ? { icon: '', name: '', desc: '', rare: false, count: e.count, hiddenForMe: true } : e; }
+  a.dex.forEach(function (r) { r.entries = r.entries.map(function (e) { return e.count ? blank(e) : e; }); });
+  a.exploreDex = (a.exploreDex || []).map(function (e) { return e.count ? blank(e) : e; });
+  if (a.special && un(a.special.id)) a.special = { icon: '', name: '', desc: '', count: a.special.count, hiddenForMe: true };
+  a.recent = (a.recent || []).map(function (r) { return un(r.id) ? { date: r.date, icon: '？', name: '？？？（' + UNKNOWN_NOTE + '）', bonus: false } : r; });
+  var t = a.tonight;
+  if (t && t.state === 'met') {
+    t.slots = (t.slots || []).map(function (s) { return un(s.id) ? { icon: '？', hiddenForMe: true } : s; });
+    if (t.hatsuhi && un(t.hatsuhi.id)) { t.slots.push({ icon: '？', hiddenForMe: true }); delete t.hatsuhi; }
+  }
+  function pt(x) { return x && un(x.id) ? { id: '', icon: '❔', name: '？？？' } : x; }
+  q.partner = pt(q.partner);
+  if (E) {
+    var fix = function (o) {
+      if (!o) return;
+      o.partner = pt(o.partner);
+      if (o.creature && un(o.creature)) {
+        if (o.find) o.find = { short: '？？？', text: '正体の分からない何かに出会ったらしい……（' + UNKNOWN_NOTE + '）' };
+        if (o.short) { o.short = '？？？'; o.text = '正体の分からない何かに出会ったらしい……（' + UNKNOWN_NOTE + '）'; }
+        o.creature = '';
+      }
+    };
+    fix(E.now); fix(E.prev); (E.notebook || []).forEach(fix);
+  }
 }
 function copyText(text) {
   try {
@@ -850,9 +1095,10 @@ function mateHtml(g, p) {
   var pr = c.trial && !c.passed ? '試練 ' + c.now + '/' + c.need : (c.trial ? '✅ 試練クリア' : '🚪 塔の前');
   return '<details class="mate"><summary><div class="mate-av">' + heroHtml(cls, tier, true) + '</div>' +
     '<div class="mate-tx"><div><b>' + esc(p.name) + '</b> <span class="muted">📍' + esc(w.name || '') + ' ・ Lv' + (p.lv ? p.lv.level : '') + (p.partner ? ' ・ ' + esc(p.partner.icon) : '') + '</span></div>' +
-    '<div class="mate-st">' + st + (mateExplore(g, p) ? ' ・ ' + mateExplore(g, p) : '') + '</div></div>' +
+    '<div class="mate-st">' + st + (mateExplore(g, p) ? ' ・ ' + mateExplore(g, p) : '') + (cluesOf(g, p.name).length ? ' ・ 🗝️' + cluesOf(g, p.name).map(function (c) { return esc(c.icon); }).join('') : '') + '</div></div>' +
     '<div class="mate-pr"><div>' + pr + '</div><div class="shards">◆ ' + a.shardCount + '/8</div></div></summary>' +
-    '<div class="mate-body">' + (p.explore && p.adv.tonight.state !== 'teaser' && iWoke(g) ? exResultHtml(g, p.explore.now, false) : '') + encHtml(g, p, false) + '</div></details>';
+    '<div class="mate-body">' + cluesOf(g, p.name).map(function (c) { var X = exInfo(g, c.dest); return '<div class="muted">🗝️ ' + md(nextDay(c.night)) + 'の朝、' + esc(X.icon) + esc(X.name) + 'で「' + esc(c.icon) + ' ' + esc(c.name) + '」を見つけた</div>'; }).join('') +
+    (p.explore && p.adv.tonight.state !== 'teaser' && iWoke(g) ? exResultHtml(g, p.explore.now, false) : '') + encHtml(g, p, false) + '</div></details>';
 }
 
 // ===== 第2弾：合言葉・ログインボーナス・バッグ・相棒（2026-12-11） =====
@@ -1016,6 +1262,7 @@ function showLogin(got) {
   var x = itemOf(got.item), p = findPlayer(DATA, ME);
   var box = document.createElement('div'); box.className = 'pick';
   box.innerHTML = '<div class="pk-in"><h3>🎁 ログインボーナス</h3><div class="muted">通算 ' + got.n + '日目</div>' +
+    (hyImg() ? '<div class="hy-row" style="margin-top:10px">' + hyImg() + '<div class="hy-bub"><b class="hy-n">ヒヨリ</b>' + esc(hyLoginLine(got.n)) + '</div></div>' : '') +
     '<div class="lb-ic">' + esc(x.icon) + '</div><div><b>' + esc(x.name) + '</b> を手に入れた！</div><div class="muted" style="margin-top:4px">' + esc(x.desc) + '</div>' +
     (p ? stampsHtml(DATA, p) : '') +
     '<div class="muted">寝る前に使うと、次の朝の出会いに効く。バッグは「🗺️ 冒険」の自分のカードのすぐ下。</div>' +
@@ -1033,7 +1280,7 @@ function renderBox(g) {
   h.push('</div>');
   var mons = [], total = 0;
   a.dex.forEach(function (r) { if (r.reached) r.entries.forEach(function (e) { if (e.count) { mons.push(e); total += e.count; } }); });
-  if (a.special) { mons.push({ icon: a.special.icon, name: a.special.name, count: a.special.count, rare: true, desc: a.special.desc }); total += a.special.count; }
+  if (a.special) { mons.push({ icon: a.special.icon, name: a.special.name, count: a.special.count, rare: !a.special.hiddenForMe, desc: a.special.desc, hiddenForMe: a.special.hiddenForMe }); total += a.special.count; }
   (a.exploreDex || []).forEach(function (e) { if (e.count) { mons.push(e); total += e.count; } });
   h.push('<div class="stats"><div class="stat"><b>' + mons.length + '</b><span>ヨアケモノの種類</span></div>' +
          '<div class="stat"><b>' + total + '</b><span>出会った回数</span></div>' +
@@ -1043,6 +1290,7 @@ function renderBox(g) {
   else {
     h.push('<div class="boxgrid">');
     mons.forEach(function (e) {
+      if (e.hiddenForMe) { h.push('<div class="bx"><span class="ic mystery">？</span><div class="bn">？？？</div><div class="bc">×' + e.count + '</div></div>'); return; }
       h.push('<div class="bx' + (e.rare ? ' rare' : '') + (p.partner && p.partner.id === e.id ? ' buddy-on' : '') + '"><span class="ic">' + esc(e.icon) + '</span><div class="bn">' + esc(e.name) + '</div>' +
              '<div class="bc">×' + e.count + (e.rare ? ' <span class="stars r">★</span>' : '') + '</div></div>');
     });
@@ -1053,6 +1301,9 @@ function renderBox(g) {
     h.push('<div class="gem' + (s.got ? ' on' : '') + '"><span>◆</span><small>' + (s.got ? esc(s.name) : '？？？') + '</small></div>');
   });
   h.push('</div>');
+  var svb = secretView(g);
+  if (svb && svb.opened) h.push('<div class="region">🏅 記念品</div><div class="memento"><span class="ic">' + esc(svb.S.memento.icon) + '</span><div><b>' + esc(svb.S.memento.name) + '</b>' +
+    '<div class="muted">' + esc(svb.S.names.join('・')) + ' ／ ' + md(nextDay(svb.opened)) + 'の朝、井戸の謎を解いた</div></div></div>');
   h.push(notebookHtml(g, p));
   h.push(renderDexOf(p));
   h.push('</div>');
@@ -1117,7 +1368,7 @@ function redraw() {
 }
 
 function renderAdventure(g) {
-  var h = [renderMyTown(g), renderBagCard(g)];
+  var h = [renderMyTown(g), secretBoardHtml(g), renderBagCard(g)];
   var me = ME || g.players[0].name;
   var mates = g.players.filter(function (p) { return p.name !== me; });
   if (mates.length) {
@@ -1138,6 +1389,9 @@ function renderAdventure(g) {
   });
   if (fogLeft) m.push('<div class="stop fog"><div class="node">…</div><div><div class="tn">霧の向こうに、まだ' + fogLeft + 'つ</div>' +
                       '<div class="muted" style="font-size:11px">最後には夜明けの塔があるらしい</div></div></div>');
+  var svm = secretView(g);   // 扉が開いたら、ヒノデ村のすぐ下に隠し部屋（3人とも・今いる町に関係なく）
+  if (svm && svm.opened) m.splice(1, 0, '<div class="stop open sub" data-act="room"><div class="node">🕳️</div><div><div class="tn">' + esc(svm.S.room.name) + '</div>' +
+    '<div class="muted" style="font-size:11px">' + md(nextDay(svm.opened)) + 'の朝、' + openersOf(svm) + 'で開いた ・ タップで入る</div></div></div>');
   h.push('<div class="card"><details class="mapbox"><summary><h2>🧭 地図 <small>' + (cur ? '今：' + esc(cur) + ' ・ ' : '') + 'タップで開く</small></h2></summary>' +
          '<div class="map">' + m.join('') + '</div></details></div>');
   return h.join('');
@@ -1150,21 +1404,25 @@ function renderDexOf(p) {
     if (!r.reached) { hidden++; return; }
     h.push('<div class="region">' + esc(r.name) + '</div><div class="dexgrid">');
     r.entries.forEach(function (e) {
+      if (e.hiddenForMe) { h.push('<div class="dx"><span class="ic mystery">？</span><div class="muted">？？？ ×' + e.count + '<div class="ds">' + UNKNOWN_NOTE + '</div></div></div>'); return; }
       h.push(e.count
         ? '<div class="dx' + (e.rare ? ' rare' : '') + '"><span class="ic">' + esc(e.icon) + '</span><div><b>' + esc(e.name) + '</b>' + (e.rare ? ' <span class="stars r">★</span>' : '') +
           '<span class="muted"> ×' + e.count + '</span><div class="ds">' + esc(e.desc) + '</div></div></div>'
-        : '<div class="dx' + (e.rare ? ' rare' : '') + '"><span class="ic sil' + (e.rare ? ' glow' : '') + '">' + esc(e.icon) + '</span><div class="muted">？？？' + (e.rare ? '<div class="ds">めったに出ない</div>' : '') + '</div></div>');
+        : '<div class="dx"><span class="ic mystery">？</span><div class="muted">？？？</div></div>');   // まだの子は形もレアかどうかも見せない（2026-12-11）
     });
     h.push('</div>');
   });
-  if (hidden) h.push('<div class="region">霧の中の地域 ×' + hidden + '</div><div class="muted">たどり着くと、住んでいるヨアケモノの影が見えるようになる</div>');
+  if (hidden) h.push('<div class="region">霧の中の地域 ×' + hidden + '</div><div class="muted">たどり着くと、住んでいるヨアケモノの数が分かるようになる</div>');
   h.push('<div class="region">探検で出会った子</div><div class="dexgrid">' + (a.exploreDex || []).map(function (e) {
+    if (e.hiddenForMe) return '<div class="dx"><span class="ic mystery">？</span><div class="muted">？？？ ×' + e.count + '<div class="ds">' + UNKNOWN_NOTE + '</div></div></div>';
     return e.count
       ? '<div class="dx rare"><span class="ic">' + esc(e.icon) + '</span><div><b>' + esc(e.name) + '</b><span class="muted"> ×' + e.count + '</span><div class="ds">' + esc(e.desc) + '</div></div></div>'
-      : '<div class="dx rare"><span class="ic sil glow">' + esc(e.icon) + '</span><div class="muted">？？？<div class="ds">浜辺の探検の先に……</div></div></div>';
+      : '<div class="dx"><span class="ic mystery">？</span><div class="muted">？？？<div class="ds">' + esc(e.hint || '探検の先に……') + '</div></div></div>';
   }).join('') + '</div>');
   h.push('<div class="region">まぼろし・伝説</div><div class="dexgrid">' +
-    (a.special
+    (a.special && a.special.hiddenForMe
+      ? '<div class="dx"><span class="ic mystery">？</span><div class="muted">？？？ ×' + a.special.count + '<div class="ds">' + UNKNOWN_NOTE + '</div></div></div>'
+      : a.special
       ? '<div class="dx rare"><span class="ic">' + esc(a.special.icon) + '</span><div><b>' + esc(a.special.name) + '</b><span class="muted"> ×' + a.special.count + '</span><div class="ds">' + esc(a.special.desc) + '</div></div></div>'
       : '<div class="dx"><span class="ic">❔</span><div class="muted">？？？<div class="ds">1年に1度の朝だけ現れるらしい</div></div></div>') +
     '<div class="dx"><span class="ic">❔</span><div class="muted">伝説 ？？？ ×3<div class="ds">3人の力がそろった朝に……</div></div></div></div>');
@@ -1443,13 +1701,112 @@ function tutorialCards() {
     { i: '🎒', t: 'バッグと相棒',
       b: 'アプリを開いた日は<b>ログインボーナス</b>（1日1回・朝4時で日がかわる）。<br>🔦ランタン・🍞朝のパン・🍯あまいミツは、<b>寝る前に使う</b>と次の朝の出会いに効く。<br>出会ったヨアケモノから1匹、<b>相棒</b>を選べる。' +
          '<div class="tip">💡 使ったあとに寝坊すると、その夜のアイテムはむだになる。アイテムは冒険だけに効き、ポイントには影響しない。受け取り・使う・相棒は、<b>自分の合言葉付きURL</b>から開いたときだけ。バッグは「🗺️ 冒険」の自分のカードのすぐ下。</div>' },
-    { i: '🧭', t: '相棒と夜明けの探検',
+    { i: '🧭', t: '相棒と夜明けの探検', x: '💡 森や浜辺で、村の謎の「手がかり」が見つかることがある。仲間の手がかりと合わせると……？',
       b: '寝る前に、長老ムギのうわさを聞いて<b>行き先（🌲森か🏖️浜辺）</b>を選ぶ。相棒がいれば相棒が、いなければ勇者がひとりで出かける。<br>次の朝、<b>起床<span class="ok">⭕</span></b>なら帰ってきて、何かを見つけてくる。起床⭕の夜を3回重ねると、話の結末に……（寝坊した夜は進まないだけ）。' +
          '<div class="tip">💡 同じ夜に同じ場所へ行っても、3人の発見は別々。「そっち何出た？」と聞いてみよう。仲間の発見は、自分が起きると見える。</div>' },
     { i: '🤝', t: '仲間と進む',
       b: '<b>全員が起床<span class="ok">⭕</span>の朝</b>は、光が強くなる。<br>・全員に＋' + R.bonus + '点<br>・光に誘われて、レアがもう1匹来ることも<br>・<b>チームの挑戦</b>が1日すすむ' +
          '<div class="tip">💡 自分が起きるだけでなく、仲間を起こすのも作戦のうち。</div>' }
   ];
+}
+// ===== 案内役のウサギ「ヒヨリ」（2026-12-11 本人の絵 companion_rabbit_dawn.png） =====
+// 遊び方の説明役・ログボを渡す係・ラッキーな朝に祝いに来る・画面のすみに常駐してタップでひとこと
+// 絵が無いとき（img に face_hiyori.webp が無い）は、どこにも出ない（今までどおりの画面）
+function hyImg() { return IMG.face && IMG.face.hiyori ? '<img class="hy-img" src="' + IMG.base + 'face_hiyori.webp" alt="ヒヨリ" onerror="this.remove()">' : ''; }
+var HY_TUT = {
+  '毎晩やること': 'はじめまして！ 案内役のウサギ、<b>ヒヨリ</b>だよ。まずは夜にやることから教えるね。',
+  '毎朝やること': '起きたら、とにかく何か1つ投稿！ それだけでOKだよ。',
+  '⭕がポイントになる': '⭕を集めると、ごほうびと交換できるんだ。',
+  '朝の出会い': '霧の向こうにいるのは、だれだろうね……起きたら分かるよ！',
+  '旅をすすめる': '守り人の試練をこえて、太陽のかけらを集めよう！',
+  'バッグと相棒': '毎日アプリを開いてくれたら、ヒヨリがおみやげを渡すね。',
+  '相棒と夜明けの探検': '長老ムギのうわさ、聞きのがさないでね。',
+  '仲間と進む': 'みんなそろって起きた朝は、とびきりいいことがあるよ！'
+};
+function hyLoginLine(n) {
+  var L = ['今日のおみやげだよ！', '来てくれてうれしい！ はい、どうぞ。', 'おはよう……かな？ 今日の分だよ！', 'いい日和になりますように。はい、おみやげ！'];
+  return n === 1 ? 'はじめてのおみやげだよ！ これからよろしくね。' : n % 7 === 0 ? '7日ぶんのスタンプがそろったね！ すごい！' : L[n % L.length];
+}
+// ラッキーな朝：自分の今朝の結果から、祝うことを集める（それぞれ1回だけ。端末に覚える）
+function hyLuckEvents(g) {
+  var me = ME && findPlayer(g, ME);
+  if (!me || !me.adv || !me.adv.tonight || me.adv.tonight.state !== 'met') return [];
+  var t = me.adv.tonight, d = t.date, ev = [];
+  var E = me.explore && me.explore.now;
+  if (E && E.state === 'finale') ev.push(['finale', '探検の結末だよ！ ずっと追いかけてた子に、ついに会えたね！']);
+  if (E && E.secret && E.secret.kind === 'clue' && E.secret.id !== 'hollow') ev.push(['clue', '手がかりだよ！ みんなにも教えてあげて！']);
+  var sv = secretView(g);
+  if (sv && sv.opened && sv.opened === d) ev.push(['room', 'みんなで開けたんだよ！ 地図を見てみて！']);
+  if (t.hatsuhi) ev.push(['hatsuhi', '一年に一度の朝に会えたの！？ 今日は最高の日和だよ！']);
+  else if ((t.slots || []).some(function (s) { return s.rare && !s.isExplore && !s.explore; })) ev.push(['rare', 'わぁ、★★★のレアだよ！ 今日はいい日和！']);
+  var sh = (me.adv.shards || []).filter(function (x) { return x.got && x.date === d; })[0];
+  if (sh) ev.push(['trial', '試練合格！ ' + sh.name + '、おめでとう！']);
+  var ps = (g.players || []).filter(function (p) { return p.adv && p.adv.tonight; });
+  if (ps.length > 1 && ps.every(function (p) { return p.adv.tonight.state === 'met' && p.adv.tonight.date === d; }))
+    ev.push(['team', ps.length + '人そろって起きた朝！ 光がまぶしいね〜']);
+  return ev.map(function (e) { return { key: 'hy:' + ME + ':' + d + ':' + e[0], line: e[1] }; });
+}
+function hySeen(k) { try { return localStorage.getItem(k) === '1'; } catch (e) { return true; } }
+function hyMark(k) { try { localStorage.setItem(k, '1'); } catch (e) { /* 覚えられなくても動く */ } }
+// 物語・遊び方・ログボなどが閉じてから出す（最大2分待つ）
+function hyLuckLater() {
+  if (!hyImg()) return;
+  var ev = hyLuckEvents(DATA).filter(function (e) { return !hySeen(e.key); });
+  if (!ev.length) return;
+  var tries = 0;
+  (function wait() {
+    if (document.querySelector('.pick, .tut, .pro, .op, .hy-luck')) { if (++tries < 120) setTimeout(wait, 1000); return; }
+    ev.forEach(function (e) { hyMark(e.key); });
+    var box = document.createElement('div'); box.className = 'hy-luck';
+    box.innerHTML = hyImg() + '<div class="hy-bub"><b class="hy-n">ヒヨリ</b>' + ev.slice(0, 3).map(function (e) { return esc(e.line); }).join('<br>') + '</div><span class="x">✕</span>';
+    var close = function () { if (box.parentNode) box.remove(); };
+    box.addEventListener('click', close);
+    setTimeout(close, 12000);
+    document.body.appendChild(box);
+  })();
+}
+// 画面のすみのヒヨリ：タップでひとこと（今の状況に合わせた一言 → そのあとは豆知識）
+var HY_TIPS = [
+  '起床⭕が続くほど、★★★のレアが来やすくなるよ。',
+  '🔦ランタンを使った夜は、霧の向こうの正体が見えるよ。',
+  'アイテムは寝る前に使うと、次の朝に効くんだ。',
+  '仲間の倉庫は、「倉庫」の上の名前から見られるよ。',
+  '自分がまだ会っていない子は、仲間の図鑑でも「？」のまま。自分で会いに行こう！',
+  '困ったら、右上の「❓ 遊び方」を見てね。',
+  '「おやすみ」の前に点呼を出すのを忘れずにね。',
+  '仲間を起こすのも、作戦のうちだよ！'
+];
+var hySayN = 0;
+function hyNowLine() {
+  var me = ME && DATA && findPlayer(DATA, ME), h = new Date().getHours();
+  if (!me || !me.adv) return '';
+  var teaser = me.adv.tonight && me.adv.tonight.state === 'teaser';
+  if (teaser && h >= 4 && h < 12) return '起きたら、まず何か1つ投稿だよ！ 霧の向こうの子が待ってる。';
+  if (teaser && (h >= 18 || h < 4)) {
+    if (me.explore && me.explore.wellOpen && !me.explore.chosen) return '井戸、気にならない？ 今夜のぞいてみようよ！';
+    if (me.explore && !me.explore.done && !me.explore.chosen && DATA.exploreInfo) return '今夜の探検の行き先、もう選んだ？';
+    return '寝る前に、LINEの点呼を出したかな？ おやすみの前だよ。';
+  }
+  if (me.adv.tonight && me.adv.tonight.state === 'met') return '今朝もおはよう！ だれに会えたか、倉庫で見てみてね。';
+  return '';
+}
+function hyPet() {
+  if (!hyImg() || document.querySelector('.hy-pet')) return;
+  var pet = document.createElement('div'); pet.className = 'hy-pet'; pet.title = 'ヒヨリ';
+  pet.innerHTML = '<img src="' + IMG.base + 'face_hiyori.webp" alt="ヒヨリ" onerror="this.parentNode.remove()">';
+  var timer = 0;
+  pet.addEventListener('click', function () {
+    var old = document.querySelector('.hy-say'); if (old) old.remove();
+    var now = hySayN === 0 ? hyNowLine() : '';
+    var line = now || HY_TIPS[(hySayN + Math.floor(Math.random() * HY_TIPS.length)) % HY_TIPS.length];
+    hySayN++;
+    var say = document.createElement('div'); say.className = 'hy-say';
+    say.innerHTML = '<b>ヒヨリ</b>' + esc(line);
+    say.addEventListener('click', function () { say.remove(); });
+    document.body.appendChild(say);
+    clearTimeout(timer); timer = setTimeout(function () { if (say.parentNode) say.remove(); }, 6000);
+  });
+  document.body.appendChild(pet);
 }
 function showTutorial() {
   var old = document.getElementById('tut'); if (old) old.remove();
@@ -1466,7 +1823,10 @@ function showTutorial() {
     idx = n;
     var c = cards[n];
     step.textContent = '遊び方 ' + (n + 1) + ' / ' + cards.length;
-    card.innerHTML = '<div class="ti">' + c.i + '</div><h3>' + c.t + '</h3><div class="tb">' + c.b + '</div>';
+    var hl = hyImg() && HY_TUT[c.t];
+    var xb = c.x ? '<div class="tip">' + c.x + '</div>' : '';
+    card.innerHTML = (hl ? '<div class="hy-row">' + hyImg() + '<div class="hy-bub"><b class="hy-n">ヒヨリ</b>' + hl + '</div></div><h3>' + c.i + ' ' + c.t + '</h3>'
+                         : '<div class="ti">' + c.i + '</div><h3>' + c.t + '</h3>') + '<div class="tb">' + c.b + xb + '</div>';
     card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
     card.scrollTop = 0;
     [].forEach.call(dots.children, function (d, j) { d.className = j <= n ? 'on' : ''; });
@@ -1488,6 +1848,8 @@ document.addEventListener('click', function (ev) {
   if (bx) { BOX_VIEW = bx.getAttribute('data-box'); redraw(); }
   var us = ev.target.closest && ev.target.closest('[data-use]');
   if (us) useItem(us.getAttribute('data-use'));
+  var rm = ev.target.closest && ev.target.closest('[data-act="room"]');
+  if (rm && !ev.target.closest('.room')) showRoom(DATA);
   var pt = ev.target.closest && ev.target.closest('[data-act="partner"]');
   if (pt) showPartnerPicker();
   var xp = ev.target.closest && ev.target.closest('[data-explore]');
@@ -1520,6 +1882,7 @@ try {
     try { if (other) { var lx = itemOf(LOGIN_GOT.item); toast('🎁 ログインボーナス：' + lx.icon + ' ' + lx.name + '（冒険のバッグへ）'); } else showLogin(LOGIN_GOT); } catch (e5) { /* 出なくてもバッグには入っている */ }
   }
   if (START_NOTE) toast(START_NOTE);
+  try { hyPet(); secretOpeningLater(function () { try { hyLuckLater(); } catch (e7) { /* 出なくても画面は使える */ } }); } catch (e6) { /* ヒヨリが出なくても画面は使える */ }
 } catch (e) {
   document.getElementById('app').innerHTML = '<div class="err">読み込みに失敗しました：' + esc(e.message) + '</div>';
 }
