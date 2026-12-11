@@ -23,10 +23,13 @@
     margin: 0; color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
     background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 60%, #3a1d4a 100%);
-    background-attachment: fixed; min-height: 100vh;
   }
+  /* ページ全体は動かさず、真ん中（.scroller）だけをスクロールする（2026-12-11）
+     iPhoneのChromeで強くスクロールすると、ブラウザのツールバーが出入りして下メニューが沈んでいたため */
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  .scroller { position: fixed; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
   .loading { text-align: center; padding: 60px 0; color: var(--sub); }
-  .wrap { max-width: 520px; margin: 0 auto; padding: 18px 14px 100px; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 18px 14px calc(96px + env(safe-area-inset-bottom)); }
   /* 下のメニュー（タブ）。選んだ画面だけを出す */
   .tab { display: none; }
   .tab.on { display: block; }   /* 切り替えの動き（ふわっと出す）は付けない：動きが止まると中身が見えなくなるため */
@@ -92,6 +95,7 @@
   .badge { text-align: center; padding: 6px 2px; border-radius: 10px; background: rgba(255,255,255,0.05); font-size: 10px; color: var(--sub); line-height: 1.3; }
   .badge .ic { font-size: 22px; display: block; }
   .badge.got { background: rgba(255,179,71,0.14); color: var(--text); }
+  .badge-left { font-size: 12px; margin-top: 8px; }
   .badge.lock .ic { filter: grayscale(1); opacity: 0.35; }
   .wallet { display: flex; justify-content: space-between; margin-top: 10px; font-size: 13px; }
   .prize { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -125,6 +129,7 @@
   .dx .ic.mystery { font-size: 18px; border-width: 1.5px; }
   .ic.mystery { display: inline-flex; align-items: center; justify-content: center; width: 1.25em; height: 1.25em; border-radius: 50%;
     background: rgba(255,255,255,0.08); border: 2px dashed rgba(255,255,255,0.25); color: rgba(255,255,255,0.55); font-weight: 700; font-size: 34px; line-height: 1; text-shadow: none; }
+  .ic.mystery.sm { font-size: 12px; border-width: 1.5px; margin-left: 4px; vertical-align: -3px; }
   .sil.glow { filter: brightness(0) invert(1) drop-shadow(0 0 8px #ffd34d); opacity: 0.8; }
   .stars { font-size: 11px; color: var(--sub); margin-top: 4px; }
   .stars.r { color: #ffd34d; font-weight: 700; }
@@ -183,6 +188,11 @@
   .box-tabs .mini-btn { margin-left: 0; }
   .mini-btn.on { border-color: #ffd34d; color: #ffd34d; background: rgba(255,211,77,0.12); }
   .talk { margin-top: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(255,255,255,0.08); font-size: 13px; line-height: 1.65; position: relative; }
+  .talk .tb { display: block; }
+  .talk.clamp { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .talk.clamp:not(.open) .tb { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .talk .more { display: block; margin-top: 2px; font-size: 11px; color: #c4b5fd; }
+  .talk.open .more { display: none; }
   .talk::before { content: ''; position: absolute; left: 24px; top: -7px; border: 7px solid transparent; border-top: 0; border-bottom-color: rgba(255,255,255,0.08); }
   .enc { display: block; }
   .boxgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
@@ -216,7 +226,7 @@
   .enc-h { font-size: 13px; color: var(--sub); }
   .bagcard h2 small, .card h2 small { font-weight: 400; }
   .bag3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-  .it3 { text-align: center; padding: 8px 4px; border-radius: 14px; background: rgba(255,255,255,0.06); display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .it3 { cursor: pointer; -webkit-tap-highlight-color: transparent; text-align: center; padding: 6px 4px; border-radius: 14px; background: rgba(255,255,255,0.06); display: flex; flex-direction: column; align-items: center; gap: 3px; }
   .it3 .ic { font-size: 26px; line-height: 1.1; }
   .it3 .nm { font-size: 12px; }
   .it3 .ds { font-size: 10px; color: var(--sub); line-height: 1.35; }
@@ -307,6 +317,10 @@
   .stamp small { display: block; font-size: 9px; color: var(--sub); }
   .stamp.on { opacity: 1; border-style: solid; border-color: rgba(255,211,77,0.5); background: rgba(255,211,77,0.1); }
   .stamp.today { box-shadow: 0 0 0 2px #ffd34d; }
+  /* 冒険タブのバッグでは、ログボの列を小さく（「N日目」の文字は外す。今日の分は枠で分かる）2026-12-11 */
+  .bagcard .stamps { margin: 4px 0 2px; }
+  .bagcard .stamp { padding: 2px 0; font-size: 14px; border-radius: 8px; }
+  .bagcard .stamp small { display: none; }
   .bag { display: grid; gap: 8px; margin-top: 8px; }
   .bag .it { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,0.06); }
   .bag .it .ic { font-size: 28px; flex: none; }
@@ -324,7 +338,7 @@
   .busy { position: fixed; inset: 0; z-index: 1999; background: rgba(8,8,24,0.45); display: flex; align-items: center; justify-content: center; font-size: 14px; }
   .busy span { padding: 10px 18px; border-radius: 14px; background: rgba(20,18,50,0.95); }
   .keyform { margin-top: 22px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.12); }
-  .keyform input { width: 70%; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); color: var(--text); font-size: 14px; }
+  .keyform input { width: 70%; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); color: var(--text); font-size: 16px; }
   .mon .lit { color: #ffd34d; }
   .cls .heroimg-wrap { position: relative; width: 100%; height: 120px; margin: 0 auto 4px; }
   .cls .heroimg { left: 50%; transform: translateX(-50%); }
@@ -397,14 +411,6 @@
   .hy-luck .x { position: absolute; top: 4px; right: 10px; color: rgba(255,255,255,0.5); font-size: 13px; }
   @keyframes hyIn { from { transform: translate(-50%, 40px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
   @keyframes hyHop { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-14px) rotate(-4deg); } 60% { transform: translateY(0); } }
-  .hy-pet { position: fixed; right: max(8px, calc(50% - 252px)); bottom: 78px; z-index: 45; width: 58px; height: 58px; cursor: pointer;
-    -webkit-tap-highlight-color: transparent; animation: hyBob 3.2s ease-in-out infinite; }
-  .hy-pet img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 5px rgba(0,0,0,0.45)); }
-  @keyframes hyBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
-  .hy-say { position: fixed; right: max(12px, calc(50% - 248px)); bottom: 142px; z-index: 46; max-width: min(78%, 300px); padding: 9px 12px; border-radius: 14px;
-    background: rgba(40,32,80,0.97); border: 1px solid rgba(255,211,77,0.5); font-size: 13px; line-height: 1.55; box-shadow: 0 6px 18px rgba(0,0,0,0.4); }
-  .hy-say::after { content: ''; position: absolute; right: 22px; bottom: -7px; border: 7px solid transparent; border-top-color: rgba(40,32,80,0.97); border-bottom: 0; }
-  .hy-say b { color: #ffd34d; font-size: 11px; display: block; }
   .tut h3 { margin: 8px 0 12px; text-align: center; font-size: 21px; color: #ffd34d; }
   .tut .tb { color: #ece8ff; font-size: 15px; line-height: 1.75; }
   .tut .tb b { color: #fff; }
@@ -428,7 +434,7 @@
 </style>
 </head>
 <body>
-<div class="wrap" id="app"></div>
+<div class="scroller" id="scroller"><div class="wrap" id="app"></div></div>
 <script>
 // タイトル横の勇者アイコン（アイコン案/勇者_元.webp を切り抜いた132px。差し替えは アイコン案/ の手順で）
 var HERO_ICON = 'data:image/jpeg;base64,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';
@@ -727,11 +733,15 @@ function sceneBox(g, p, big, uid) {
 // 話す人の顔（絵があれば吹き出しの左に丸く出す。無ければ今までどおり文字だけ）
 var GUARD_FACE = { '長老ムギ': 'mugi', '霧守りのシズク': 'shizuku', '灯台守のミナト': 'minato', '山番のヒョウガ': 'hyoga',
   '風読みのソヨ': 'soyo', '森番のトモリ': 'tomori', '時守りのサラ': 'sara', '火守りのホムラ': 'homura' };
+// 長い台詞は2行で畳み、タップで全部出す（2026-12-11 画面整理）
 function talkHtml(who, body) {
   var f = GUARD_FACE[who];
-  if (!f || !IMG.face || !IMG.face[f]) return '<div class="talk"><b>' + esc(who) + '</b>' + body + '</div>';
-  return '<div class="talk has-face"><img class="face" src="' + IMG.base + 'face_' + f + '.webp" alt="' + esc(who) + '" onerror="this.remove()">' +
-         '<div><b>' + esc(who) + '</b>' + body + '</div></div>';
+  var len = (who + String(body).replace(/<br\s*\/?>/g, '\n\n\n\n\n\n\n\n').replace(/<[^>]*>/g, '')).length;
+  var long = len > 40, cls = 'talk' + (long ? ' clamp' : '');
+  var inner = '<span class="tb"><b>' + esc(who) + '</b>' + body + '</span>' + (long ? '<span class="more">▾ 続きを読む</span>' : '');
+  if (!f || !IMG.face || !IMG.face[f]) return '<div class="' + cls + '">' + inner + '</div>';
+  return '<div class="' + cls + ' has-face"><img class="face" src="' + IMG.base + 'face_' + f + '.webp" alt="' + esc(who) + '" onerror="this.remove()">' +
+         '<div>' + inner + '</div></div>';
 }
 // 守り人ごとの話し方（2026-12-11 本人の要望：一人称が全員「わし」だったのを、性別・年齢・性格で分けた）
 // trial(試練) ／ pass(かけら, 'LvN', 'M点')。名前は game_logic.js の TOWNS_ の guard とそろえる
@@ -783,13 +793,15 @@ function progressRow(p) {
   return '<div class="row prog">' + left + '<span class="shards" title="陽のかけら">' + sh + ' ' + a.shardCount + '/8</span></div>';
 }
 // その人の今夜（今朝）の出会い。mine＝自分のカード（説明の一言も出す）
+// 正体の分からない相手を、文の中に小さな「？」で並べる（2026-12-11 画面整理：大きな「？」カードをやめた）
+function qDots(n) { var o = ''; for (var i = 0; i < n; i++) o += '<span class="ic mystery sm">？</span>'; return o; }
 function encHtml(g, p, mine) {
   var a = p.adv, t = a.tonight, town = (g.world[t.town] || {}).name || '';
   var morning = md(nextDay(t.date)), h = [];
   if (t.state === 'teaser') {
-    h.push('<div class="enc-h">🌙 ' + morning + 'の朝、' + esc(town) + 'のあたりで何かの気配……</div><div class="mons">');
-    t.slots.forEach(function (s) { h.push(monCard(s, 'shadow')); });
-    h.push('</div>');
+    var lit = t.slots.filter(function (s) { return s.lit; }), dark = t.slots.length - lit.length;
+    h.push('<div class="enc-h">🌙 ' + morning + 'の朝、' + esc(town) + 'のあたりで何かの気配……' + qDots(dark) + '</div>');
+    if (lit.length) { h.push('<div class="mons">'); lit.forEach(function (s) { h.push(monCard(s, 'shadow')); }); h.push('</div>'); }
     if (t.items && t.items.length) h.push('<div class="event">' + t.items.map(function (id) { var x = itemOf(id); return x.icon + ' ' + esc(x.name); }).join('・') + ' を使っている</div>');
     if (t.special) h.push('<div class="event">✨ 元日の朝、空のむこうに特別な光の気配……</div>');
     if (mine) h.push('<div class="hint">' + (t.bedState === 'wait' ? '🌙 おやすみ⭕でもう1匹。' : '') + '☀️ 起床⭕で' + (t.slots.length && t.slots[0].lit ? '出会える' : '正体が分かる') + '。寝坊すると逃げてしまう。</div>');
@@ -799,9 +811,7 @@ function encHtml(g, p, mine) {
     if (t.hatsuhi) h.push(monCard({ icon: t.hatsuhi.icon, name: t.hatsuhi.name + '（まぼろし）', desc: t.hatsuhi.desc, rare: true, isNew: t.hatsuhi.isNew, count: 1 }, 'met'));
     h.push('</div>');
   } else {
-    h.push('<div class="enc-h">👣 ' + morning + 'の朝、足あとだけ残っていた……</div><div class="mons">');
-    t.slots.forEach(function (s) { h.push(monCard(s, 'gone')); });
-    h.push('</div>');
+    h.push('<div class="enc-h">👣 ' + morning + 'の朝、足あとだけ残っていた……' + qDots(t.slots.length) + (t.slots.length ? ' 逃げてしまった' : '') + '</div>');
     if (t.special) h.push('<div class="event">🌅 特別な光は、空へ帰っていった……（次は1年後）</div>');
     if (mine) h.push('<div class="hint">' + (a.seenCount ? '次の朝、また気配が来る。' : '次の朝の起床⭕で、最初の出会いと最初のかけらが同時に手に入る。') + '</div>');
   }
@@ -1218,12 +1228,12 @@ function renderBag(g, p) {
   g.itemInfo.forEach(function (x) {
     var n = it.bag[x.id] || 0, using = it.usedTarget && it.usedTarget[x.id];
     var btn = using ? '<span class="using">使用中</span>' : (mine && n > 0 ? '<button class="mini-btn" data-use="' + x.id + '">使う</button>' : '');
-    h.push('<div class="it3' + (n || using ? '' : ' zero') + '" title="' + esc(x.desc) + '"><span class="ic">' + esc(x.icon) + '</span>' +
-           '<div class="nm">' + esc(x.name) + ' <b>×' + n + '</b></div><div class="ds">' + esc(x.desc) + '</div>' + btn + '</div>');
+    h.push('<div class="it3' + (n || using ? '' : ' zero') + '" title="' + esc(x.desc) + '" data-desc="' + esc(x.icon + ' ' + x.name + '：' + x.desc) + '"><span class="ic">' + esc(x.icon) + '</span>' +
+           '<div class="nm">' + esc(x.name) + ' <b>×' + n + '</b></div>' + btn + '</div>');
   });
   h.push('</div>');
-  if (mine) h.push('<div class="hint">使うと <b>' + md(it.target) + 'の夜 → ' + md(nextDay(it.target)) + 'の朝</b> に効く（1夜に各1つ・ポイントには影響しない）</div>');
-  else if (p.name === ME) h.push('<div class="hint">受け取り・使うのは、自分の合言葉付きURLから開いたときだけ。</div>');
+  if (mine) h.push('<div class="hint">使うと <b>' + md(it.target) + 'の夜 → ' + md(nextDay(it.target)) + 'の朝</b> に効く（1夜に各1つ）。アイテムをタップで説明</div>');
+  else if (p.name === ME) h.push('<div class="hint">受け取り・使うのは、自分の合言葉付きURLから開いたときだけ。アイテムをタップで説明</div>');
   return h.join('');
 }
 function metMons(p) {
@@ -1383,10 +1393,22 @@ function showPicker(step) {
   document.body.appendChild(box);
 }
 // 今のタブのまま描き直す
+// 下メニューと背景の絵は、スクロールする部分の外（body の直下）へ移す：iPhoneで固定物がスクロールにつられないように
+function liftFixed() {
+  ['bnav', 'bgscene'].forEach(function (c) {
+    var old = document.querySelectorAll('body > .' + c);
+    var fresh = document.querySelector('#app .' + c);
+    [].forEach.call(old, function (x) { x.remove(); });
+    if (fresh) document.body.appendChild(fresh);
+  });
+}
 function redraw() {
   var on = document.querySelector('.tab.on'), tab = on ? on.getAttribute('data-tab') : 'adv';
+  var sc = document.getElementById('scroller'), y = sc ? sc.scrollTop : 0;
   document.getElementById('app').innerHTML = render(DATA);
-  showTab(tab);
+  liftFixed();
+  showTab(tab, true);
+  if (sc) sc.scrollTop = y;   // 同じ画面のまま描き直すときは、見ていた位置に残る
 }
 
 function renderAdventure(g) {
@@ -1543,14 +1565,21 @@ function render(g) {
            '<div class="wallet"><span class="muted">次のレベルまで ' + lv.toNext + '点</span>' +
            '<span>💰 <b' + (p.balance < 0 ? ' class="ng"' : '') + '>' + p.balance + '</b> pt <span class="muted">（獲得' + p.total + '・交換' + p.spent + '）</span></span></div>' +
            (p.balance < 0 ? '<div class="ng" style="font-size:12px;margin-top:4px">⚠ 交換しすぎ？「交換」シートの使ったポイントを確かめてね</div>' : '') +
-           '<div class="badges">');
-    p.badges.forEach(function (b) {
-      h.push('<div class="badge ' + (b.got ? 'got' : 'lock') + '" title="' + esc(b.how) + '"><span class="ic">' + b.icon + '</span>' +
-             esc(b.name) + (b.count > 1 ? '×' + b.count : '') + '</div>');
-    });
-    h.push('</div></div>');
+           '');
+    // バッジは取ったものだけ並べ、まだのものは数だけ出す（2026-12-11 画面整理：未取得10個が並んで長かった）
+    var gotB = p.badges.filter(function (b) { return b.got; }), lockN = p.badges.length - gotB.length;
+    if (gotB.length) {
+      h.push('<div class="badges">');
+      gotB.forEach(function (b) {
+        h.push('<div class="badge got" title="' + esc(b.how) + '"><span class="ic">' + b.icon + '</span>' +
+               esc(b.name) + (b.count > 1 ? '×' + b.count : '') + '</div>');
+      });
+      h.push('</div>');
+    }
+    h.push('<div class="muted badge-left">🏅 バッジ ' + gotB.length + '/' + p.badges.length + (lockN ? '（まだ' + lockN + '個）' : '（コンプリート！）') + '</div>');
+    h.push('</div>');
   });
-  h.push('<details><summary>バッジの取り方</summary><div class="rules">');
+  h.push('<details><summary>バッジの一覧と取り方</summary><div class="rules">');
   if (g.players.length) g.players[0].badges.forEach(function (b) { h.push(b.icon + ' ' + esc(b.name) + '：' + esc(b.how) + '<br>'); });
   h.push('</div></details></div>');
 
@@ -1606,13 +1635,14 @@ function render(g) {
 
 function s_hasTab(h, id) { return h.join('').indexOf('data-tab="' + id + '"') >= 0; }
 // 選んだメニューの画面だけを出す
-function showTab(id) {
+function showTab(id, keep) {
   var secs = document.querySelectorAll('.tab');
   if (!document.querySelector('.tab[data-tab="' + id + '"]')) id = 'home';
   [].forEach.call(secs, function (x) { x.classList.toggle('on', x.getAttribute('data-tab') === id); });
   [].forEach.call(document.querySelectorAll('[data-tab-btn]'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab-btn') === id); });
   // 切り替えたら画面のいちばん上へ。ボタンを押した直後はブラウザが位置を戻すことがあるので、少し後にもう一度
-  function top() { window.scrollTo(0, 0); }
+  if (keep) return;
+  function top() { var sc = document.getElementById('scroller'); if (sc) sc.scrollTop = 0; else window.scrollTo(0, 0); }
   top(); if (window.requestAnimationFrame) requestAnimationFrame(top); setTimeout(top, 60);
 }
 document.addEventListener('click', function (ev) {
@@ -1732,7 +1762,7 @@ function tutorialCards() {
   ];
 }
 // ===== 案内役のウサギ「ヒヨリ」（2026-12-11 本人の絵 companion_rabbit_dawn.png） =====
-// 遊び方の説明役・ログボを渡す係・ラッキーな朝に祝いに来る・画面のすみに常駐してタップでひとこと
+// 遊び方の説明役・ログボを渡す係・ラッキーな朝に祝いに来る（画面のすみの常駐は 2026-12-11 本人「邪魔」で廃止）
 // 絵が無いとき（img に face_hiyori.webp が無い）は、どこにも出ない（今までどおりの画面）
 function hyImg() { return IMG.face && IMG.face.hiyori ? '<img class="hy-img" src="' + IMG.base + 'face_hiyori.webp" alt="ヒヨリ" onerror="this.remove()">' : ''; }
 var HY_TUT = {
@@ -1786,49 +1816,6 @@ function hyLuckLater() {
     setTimeout(close, 12000);
     document.body.appendChild(box);
   })();
-}
-// 画面のすみのヒヨリ：タップでひとこと（今の状況に合わせた一言 → そのあとは豆知識）
-var HY_TIPS = [
-  '起床⭕が続くほど、★★★のレアが来やすくなるよ。',
-  '🔦ランタンを使った夜は、霧の向こうの正体が見えるよ。',
-  'アイテムは寝る前に使うと、次の朝に効くんだ。',
-  '仲間の倉庫は、「倉庫」の上の名前から見られるよ。',
-  '自分がまだ会っていない子は、仲間の図鑑でも「？」のまま。自分で会いに行こう！',
-  '困ったら、右上の「❓ 遊び方」を見てね。',
-  '「おやすみ」の前に点呼を出すのを忘れずにね。',
-  '仲間を起こすのも、作戦のうちだよ！'
-];
-var hySayN = 0;
-function hyNowLine() {
-  var me = ME && DATA && findPlayer(DATA, ME), h = new Date().getHours();
-  if (!me || !me.adv) return '';
-  var teaser = me.adv.tonight && me.adv.tonight.state === 'teaser';
-  if (teaser && h >= 4 && h < 12) return '起きたら、まず何か1つ投稿だよ！ 霧の向こうの子が待ってる。';
-  if (teaser && (h >= 18 || h < 4)) {
-    if (me.explore && me.explore.wellOpen && !me.explore.chosen) return '井戸、気にならない？ 今夜のぞいてみようよ！';
-    if (me.explore && !me.explore.done && !me.explore.chosen && DATA.exploreInfo) return '今夜の探検の行き先、もう選んだ？';
-    return '寝る前に、LINEの点呼を出したかな？ おやすみの前だよ。';
-  }
-  if (me.adv.tonight && me.adv.tonight.state === 'met') return '今朝もおはよう！ だれに会えたか、倉庫で見てみてね。';
-  return '';
-}
-function hyPet() {
-  if (!hyImg() || document.querySelector('.hy-pet')) return;
-  var pet = document.createElement('div'); pet.className = 'hy-pet'; pet.title = 'ヒヨリ';
-  pet.innerHTML = '<img src="' + IMG.base + 'face_hiyori.webp" alt="ヒヨリ" onerror="this.parentNode.remove()">';
-  var timer = 0;
-  pet.addEventListener('click', function () {
-    var old = document.querySelector('.hy-say'); if (old) old.remove();
-    var now = hySayN === 0 ? hyNowLine() : '';
-    var line = now || HY_TIPS[(hySayN + Math.floor(Math.random() * HY_TIPS.length)) % HY_TIPS.length];
-    hySayN++;
-    var say = document.createElement('div'); say.className = 'hy-say';
-    say.innerHTML = '<b>ヒヨリ</b>' + esc(line);
-    say.addEventListener('click', function () { say.remove(); });
-    document.body.appendChild(say);
-    clearTimeout(timer); timer = setTimeout(function () { if (say.parentNode) say.remove(); }, 6000);
-  });
-  document.body.appendChild(pet);
 }
 function showTutorial() {
   var old = document.getElementById('tut'); if (old) old.remove();
@@ -1884,6 +1871,13 @@ document.addEventListener('click', function (ev) {
   }
   var cp = ev.target.closest && ev.target.closest('[data-copy]');
   if (cp) copyText(cp.getAttribute('data-copy'));
+  var tk = ev.target.closest && ev.target.closest('.talk.clamp');
+  if (tk) tk.classList.toggle('open');
+  var it = ev.target.closest && ev.target.closest('.it3');
+  if (it && !ev.target.closest('button') && it.getAttribute('data-desc')) {
+    [].forEach.call(document.querySelectorAll('.toast'), function (x) { x.remove(); });
+    toast(it.getAttribute('data-desc'));
+  }
 });
 
 var START_NOTE = '';   // 開いたときに一言出すお知らせ
@@ -1893,6 +1887,7 @@ try {
   ME = DATA.players ? meOf(DATA) : null;   // この携帯で前に選んだ「自分」
   applyMe(DATA);                            // 合言葉で分かった本人（こちらが優先）
   document.getElementById('app').innerHTML = render(DATA);
+  liftFixed();
   showTab(ADV_FAILED ? 'home' : 'adv');   // 開いたら冒険から（冒険が出せないとき・描けなかったときは「今日」）
   // はじめて開いたときだけ物語を流す（この端末で一度見たら、次からは出さない）
   var other = true;
@@ -1904,8 +1899,9 @@ try {
     try { if (other) { var lx = itemOf(LOGIN_GOT.item); toast('🎁 ログインボーナス：' + lx.icon + ' ' + lx.name + '（冒険のバッグへ）'); } else showLogin(LOGIN_GOT); } catch (e5) { /* 出なくてもバッグには入っている */ }
   }
   if (START_NOTE) toast(START_NOTE);
-  try { hyPet(); secretOpeningLater(function () { try { hyLuckLater(); } catch (e7) { /* 出なくても画面は使える */ } }); } catch (e6) { /* ヒヨリが出なくても画面は使える */ }
+  try { secretOpeningLater(function () { try { hyLuckLater(); } catch (e7) { /* 出なくても画面は使える */ } }); } catch (e6) { /* ヒヨリが出なくても画面は使える */ }
 } catch (e) {
+  [].forEach.call(document.querySelectorAll('body > .bnav, body > .bgscene'), function (x) { x.remove(); });
   document.getElementById('app').innerHTML = '<div class="err">読み込みに失敗しました：' + esc(e.message) + '</div>';
 }
 }
