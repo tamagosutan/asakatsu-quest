@@ -742,6 +742,11 @@
   @keyframes swL { from { transform: translateX(28px); } to { transform: none; } }
   @keyframes swR { from { transform: translateX(-28px); } to { transform: none; } }
   @media (prefers-reduced-motion: reduce) { .tab.sw-l, .tab.sw-r { animation: none; } }
+  /* 2026-12-13 上の帯（ユーザー名・遊び方・物語）をスクロールしても上に止める。下に動いたら帯に暗い地を敷いて文字を読めるように */
+  header.slim { position: sticky; top: 0; z-index: 40; margin: 0 -14px; padding-left: 14px; padding-right: 14px; transition: background-color .2s, box-shadow .2s; }
+  header.slim.stuck { background-color: rgba(34,18,40,.86); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+                      box-shadow: 0 1px 0 rgba(199,154,63,.55), 0 4px 12px rgba(0,0,0,.35); padding-bottom: 6px; }
+  @media (max-width: 360px) { header.slim { margin: 0 -10px; padding-left: 10px; padding-right: 10px; } }
 </style>
 </head>
 <body>
@@ -1217,7 +1222,7 @@ function showRoom(g) {
       return '<div class="clue got"><span class="ci">' + esc(c.icon) + '</span><div><b>' + esc(c.name) + '</b>　' + esc(c.by) + '<div class="muted">' + md(nextDay(c.night)) + 'の朝・' + esc(X.icon) + esc(X.name) + '</div></div></div>';
     }).join('') + '</div><div class="muted" style="margin-top:6px">扉が開いた朝：' + md(nextDay(v.opened)) + '</div>' +
     '<div class="region">🎁 ここでしか会えない子</div><div class="mons one">' + secretMonHtml(g) + '</div>' +
-    '<div class="region">🏅 記念品</div><div class="memento"><span class="ic">' + esc(v.S.memento.icon) + '</span><div><b>' + esc(v.S.memento.name) + '</b><div class="muted">' + esc(v.S.memento.desc) + '（倉庫に飾ってある）</div></div></div>' +
+    '<div class="region">🏅 記念品</div><div class="memento"><span class="ic">' + esc(v.S.memento.icon) + '</span><div><b>' + esc(v.S.memento.name) + '</b><div class="muted">' + esc(v.S.memento.desc) + '（🎒 バッグに入っている）</div></div></div>' +
     '<div class="muted" style="margin-top:12px">壁のすみに、キリノ谷の地図の切れはしが貼ってある……（つづく）</div>' +
     (navigator.clipboard ? '<button class="mini-btn exp-copy" data-copy="' + esc(secretCopy(v)) + '">LINEに貼る文をコピー</button>' : '') +
     '<button class="mini-btn room-close" style="margin:14px auto 0;display:block;padding:8px 22px">もどる</button></div>';
@@ -1558,7 +1563,7 @@ function stampsHtml(g, p) {
 function renderBag(g, p) {
   var it = p.items; if (!it || !g.itemInfo) return '';
   var mine = LOCKED && CAN_ACT && p.name === ME;
-  var h = ['<h2>🎒 バッグ <small>ログボ 通算' + it.days + '日 ・ ' +
+  var h = ['<h2>🔦 アイテム <small>ログボ 通算' + it.days + '日 ・ ' +
            (it.loginToday ? '今日は受け取り済み' : (p.name === ME ? '今日はまだ' : '今日はまだ開いていない')) + '</small></h2>'];
   h.push(stampsHtml(g, p));
   h.push('<div class="bag3">');
@@ -1585,7 +1590,7 @@ function renderPartner(p, mons) {
   return '<div class="partner-line"><span>🐾 相棒：' + (p.partner ? '<span class="ic">' + esc(p.partner.icon) + '</span> <b>' + esc(p.partner.name) + '</b>' : '<span class="muted">まだいない</span>') + '</span>' +
     (mine && mons.length ? '<button class="mini-btn" data-act="partner">' + (p.partner ? '変える' : '選ぶ') + '</button>' : '') + '</div>';
 }
-// 冒険タブのバッグ（自分の分だけ）
+// バッグタブのいちばん上の「アイテム」（自分の分だけ。2026-12-13 冒険タブから移した）
 function renderBagCard(g) {
   var p = ME && findPlayer(g, ME);
   if (!p || !p.items || !p.adv) return '';
@@ -1634,17 +1639,18 @@ function showLogin(got) {
     (hyImg() ? '<div class="hy-row" style="margin-top:10px">' + hyImg() + '<div class="hy-bub"><b class="hy-n">ヒヨリ</b>' + esc(hyLoginLine(got.n)) + '</div></div>' : '') +
     '<div class="lb-ic">' + itemIcon(x) + '</div><div><b>' + esc(x.name) + '</b> を手に入れた！</div><div class="muted" style="margin-top:4px">' + esc(x.desc) + '</div>' +
     (p ? stampsHtml(DATA, p) : '') +
-    '<div class="muted">寝る前に使うと、次の朝の出会いに効く。バッグは「🗺️ 冒険」の自分のカードのすぐ下。</div>' +
+    '<div class="muted">寝る前に使うと、次の朝の出会いに効く。アイテムは「🎒 バッグ」のいちばん上。</div>' +
     '<button class="mini-btn" style="margin:14px auto 0;display:block;padding:8px 22px;font-size:14px">バッグに入れる</button></div>';
   box.addEventListener('click', function (ev) { if (ev.target.closest('button')) box.remove(); });
   document.body.appendChild(box);
 }
 
-// 倉庫：その人が出会ったヨアケモノ・かけら・図鑑
+// バッグ（2026-12-13 まで「倉庫」）：自分のアイテム＋その人が出会ったヨアケモノ・かけら・図鑑
 function renderBox(g) {
   var name = BOX_VIEW || ME || g.players[0].name, p = maskMate(g, findPlayer(g, name) || g.players[0]);
   var a = p.adv, h = [];
-  h.push('<div class="card"><h2>📦 ' + esc(p.name) + 'の倉庫</h2><div class="box-tabs">');
+  h.push(renderBagCard(g));   // 自分のアイテムと相棒（2026-12-13 冒険タブから移した）
+  h.push('<div class="card"><h2>🎒 ' + esc(p.name) + 'のバッグ</h2><div class="box-tabs">');
   g.players.forEach(function (q) { h.push('<button class="mini-btn' + (q.name === p.name ? ' on' : '') + '" data-box="' + esc(q.name) + '">' + esc(q.name) + '</button>'); });
   h.push('</div>');
   var mons = [], total = 0;
@@ -1749,7 +1755,7 @@ function redraw() {
 }
 
 function renderAdventure(g) {
-  var h = [renderMyTown(g), secretBoardHtml(g), renderBagCard(g)];
+  var h = [renderMyTown(g), secretBoardHtml(g)];   // 2026-12-13 アイテム（旧：冒険タブのバッグ）は「🎒 バッグ」タブのいちばん上へ移した
   var me = ME || g.players[0].name;
   var mates = g.players.filter(function (p) { return p.name !== me; });
   if (mates.length) {
@@ -2116,7 +2122,7 @@ function render(g) {
 
   // 下のメニュー（冒険が出せないときは、冒険と図鑑のボタンを出さない）
   var hasAdv = s_hasTab(h, 'adv');
-  var items = [['home', '📋', 'やること'], ['adv', '🗺️', '冒険'], ['dex', '📦', '倉庫'], ['stats', '🏆', '成績'], ['prize', '🎁', '景品']];
+  var items = [['home', '📋', 'やること'], ['adv', '🗺️', '冒険'], ['dex', '🎒', 'バッグ'], ['stats', '🏆', '成績'], ['prize', '🎁', '景品']];
   h.push('<nav class="bnav"><div class="in">' + items.filter(function (x) { return hasAdv || (x[0] !== 'adv' && x[0] !== 'dex'); })
     .map(function (x) { return '<button data-tab-btn="' + x[0] + '"><span class="ic">' + uiIcon('nav_' + (x[0] === 'home' ? 'todo' : x[0]), x[1]) + '</span>' + x[2] + '</button>'; }).join('') + '</div></nav>');
   return h.join('');
@@ -2138,6 +2144,13 @@ document.addEventListener('click', function (ev) {
   var b = ev.target.closest && ev.target.closest('[data-tab-btn]');
   if (b) { if (b.blur) b.blur(); showTab(b.getAttribute('data-tab-btn')); }
 });
+
+// 上の帯が止まっている（下へスクロールした）ときだけ、帯に地を敷く（2026-12-13）
+function headerStuck() {
+  var sc = document.getElementById('scroller'), hd = document.querySelector('header.slim');
+  if (hd && hd.classList) hd.classList.toggle('stuck', !!(sc && sc.scrollTop > 4));
+}
+(function () { var sc = document.getElementById('scroller'); if (sc && sc.addEventListener) sc.addEventListener('scroll', headerStuck, { passive: true }); })();
 
 // ===== 左右に払ってタブを切り替える（2026-12-13 本人の希望。案A＝払い終わった時点で切り替え、指には吸い付かせない） =====
 // 右から左へ払う＝次のタブ、左から右＝前のタブ。順番は下メニューのボタンの並び（冒険が無いときは自動で抜ける）。端では止まる。
@@ -2289,7 +2302,7 @@ function tutorialCards() {
          '<div class="tip">💡 今の試練と進み具合は、冒険の欄の自分のところに出る。</div>' },
     { i: '🎒', t: 'バッグと相棒',
       b: 'アプリを開いた日は<b>ログインボーナス</b>（1日1回・朝4時で日がかわる）。<br>🔦ランタン・🍞朝のパン・🍯あまいミツは、<b>寝る前に使う</b>と次の朝の出会いに効く。<br>出会ったヨアケモノから1匹、<b>相棒</b>を選べる。' +
-         '<div class="tip">💡 使ったあとに寝坊すると、その夜のアイテムはむだになる。アイテムは冒険だけに効き、ポイントには影響しない。受け取り・使う・相棒は、<b>自分の合言葉付きURL</b>から開いたときだけ。バッグは「🗺️ 冒険」の自分のカードのすぐ下。</div>' },
+         '<div class="tip">💡 使ったあとに寝坊すると、その夜のアイテムはむだになる。アイテムは冒険だけに効き、ポイントには影響しない。受け取り・使う・相棒は、<b>自分の合言葉付きURL</b>から開いたときだけ。アイテムは「🎒 バッグ」のいちばん上。</div>' },
     { i: '🧭', t: '相棒と夜明けの探検', x: '💡 森や浜辺で、村の謎の「手がかり」が見つかることがある。仲間の手がかりと合わせると……？',
       b: '寝る前に、長老ムギのうわさを聞いて<b>行き先（🌲森か🏖️浜辺）</b>を「📋 やること」で選ぶ。相棒がいれば相棒が、いなければ勇者がひとりで出かける。<br>次の朝、<b>起床<span class="ok">⭕</span></b>なら帰ってきて、何かを見つけてくる。起床⭕の夜を3回重ねると、話の結末に……（寝坊した夜は進まないだけ）。' +
          '<div class="tip">💡 同じ夜に同じ場所へ行っても、3人の発見は別々。「そっち何出た？」と聞いてみよう。仲間の発見は、自分が起きると見える。</div>' },
@@ -2508,7 +2521,7 @@ else checkUpdate(boot);
 // version.txt を保存なしで読み、印がちがえば ?v=新しい印 を付けたURLで開き直す（URLが変わるので新しいページが届く）。
 // 記録の読み込みやログインボーナスは、この確認のあと（最大2.5秒待つ）に始める：途中で開き直して受け取りの知らせが消えないように。
 // 同じ印へは1回しか開き直さない（届かなかったときに開き直しをくり返さないため）。見本・Apps Script 版では何もしない。
-var BUILD_ID = '9bf222e3e9d8', UPD_LS = 'asakatsu-upd';
+var BUILD_ID = 'c2972aa0ba7c', UPD_LS = 'asakatsu-upd';
 function updUrl(v, loc) {
   var q = String(loc.search || '').replace(/^\?/, '').split('&').filter(function (x) { return x && !/^v=/.test(x); });
   q.push('v=' + v);
