@@ -888,6 +888,48 @@
       animation: none !important; transition: none !important; }
     .dw-row, .rj, .dw-achieved, .dw-up, .dw-seal, .rj-promotion { opacity: 1; transform: none; }
   }
+  /* 隠しクエスト（2026-12-13）：鍵の印を刻んだ冒険書。閉じた行の高さは増やさない。 */
+  .hq { margin-top: 6px; font-size: 12px; color: var(--ink); }
+  .hq summary { cursor: pointer; color: var(--ink2); font-size: 13px; line-height: 20px; }
+  .hq summary::marker { color: #8a5e2d; font-size: 10px; }
+  .hq summary b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .hq summary:focus-visible { outline: 2px solid #8a5e2d; outline-offset: 2px; border-radius: 2px; }
+  .hq-list { margin-top: 7px; display: grid; gap: 0; border-top: 1px solid rgba(122,82,34,.3); }
+  .hq-item { padding: 8px 0 8px 9px; border-left: 2px solid #a37a3f; border-bottom: 1px solid rgba(122,82,34,.18);
+    background: linear-gradient(90deg, rgba(255,248,219,.25), transparent 75%); line-height: 1.65; overflow-wrap: anywhere; }
+  .hq-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px; }
+  .hq-name { color: var(--ink); font-size: 12px; }
+  .hq .hq-date { font-size: 10.5px; white-space: nowrap; }
+  .hq .hq-desc { margin-top: 2px; font-size: 11px; }
+  .hq .hq-locked { padding-top: 7px; padding-bottom: 7px; border-left: 2px dotted rgba(122,82,34,.3);
+    border-bottom: 0; background: none; color: var(--ink2); font-size: 10.5px; }
+  /* 既存の1枚を一続きの紙に。光と封印は紙の内側に収め、操作の案内には重ねない。 */
+  .dw-hq { position: relative; margin-top: 12px; padding: 52px 14px 4px; display: grid; gap: 0;
+    border: 1px solid #d0a05b; border-radius: 74px 74px 6px 6px; color: #432b18; text-align: left;
+    background-color: #f1dbb2;
+    background-image: radial-gradient(ellipse at 50% 0, rgba(255,253,226,.9), transparent 65%),
+      linear-gradient(110deg, rgba(255,249,224,.3), rgba(172,112,42,.08)), url(img/ui_paper_grain.webp);
+    background-size: auto, auto, 320px 320px;
+    box-shadow: inset 0 0 0 4px rgba(255,247,216,.35), inset 0 0 22px rgba(131,77,23,.12), 0 0 28px rgba(242,174,66,.10); }
+  .dw-hq::before { content: ''; position: absolute; inset: 5px; border: 1px solid rgba(147,96,31,.3);
+    border-radius: 68px 68px 2px 2px; pointer-events: none; }
+  .dw-hq-seal { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: grid; place-items: center;
+    width: 34px; height: 34px; border: 1px solid #a97c37; border-radius: 50%; font-size: 20px; line-height: 1;
+    background: radial-gradient(circle at 40% 30%, #fff5cf, #dbb779); box-shadow: 0 0 0 3px rgba(173,124,50,.12), 0 0 18px rgba(255,245,205,.7); }
+  .dw-hq-row { position: relative; padding: 10px 0 12px; border: 0; border-radius: 0; font-size: 14px; }
+  .dw-hq-row + .dw-hq-row { border-top: 1px solid rgba(147,96,31,.3); }
+  .dw-hq-label { display: block; color: #775329; font-size: 10px; line-height: 1.5; letter-spacing: .04em; }
+  .dw-hq-name { display: block; margin-top: 3px; color: #4b3018;
+    font: 700 18px/1.5 "Hiragino Mincho ProN", "Yu Mincho", serif; }
+  .op.dw .dw-hq-row .op-sm { margin-top: 5px; color: #654728; font-size: 12px; line-height: 1.65; text-shadow: none; }
+  html.nt .dw-hq { background-color: #d7c09a; }
+  @media (max-height: 620px) {
+    .dw-hq { margin-top: 10px; padding-top: 46px; }
+    .dw-hq-seal { top: 8px; width: 30px; height: 30px; font-size: 18px; }
+    .dw-hq-row { padding-top: 8px; padding-bottom: 9px; }
+    .dw-hq-name { font-size: 17px; }
+    .op.dw .dw-hq-row .op-sm { margin-top: 4px; }
+  }
   /* 能力値の窓（2026-12-13）：紙に記す旅人の能力表。2列×2段・高さ78px。
      添え字は下段へ。320pxでも名前・3桁の数字・今週の増分をすべて見せる。 */
   .stat-win { position: relative; margin-top: 8px; padding: 6px 8px; min-width: 0;
@@ -974,6 +1016,14 @@ function statsHtml(p) {
     row('🔥', '継続', n(s.streak), '最高 ' + n(s.best), '起床⭕の連続（今・最高）') +
     row('🤝', '絆', n(s.team), plus(wk.team), '全員が起床⭕だった朝') +
     '</div>';
+}
+// 隠しクエスト（2026-12-13 案⑥）：1行だけ。押すと開いたものの名前と条件、まだのものは「？？？」
+function hiddenHtml(p) {
+  var hq = p && p.hidden; if (!hq || !hq.total) return '';
+  var got = hq.got || [], rest = Math.max(0, hq.total - got.length);
+  return '<details class="hq"><summary>🗝️ 隠しクエスト <b>' + got.length + '</b>/' + hq.total + '</summary><div class="hq-list">' +
+    got.map(function (q) { return '<div class="hq-item"><div class="hq-meta"><span class="hq-name">' + esc(q.icon) + ' <b>' + esc(q.name) + '</b></span> <span class="muted hq-date">' + md(nextDay(q.night)) + 'の朝</span></div><div class="muted hq-desc">' + esc(q.desc) + '</div></div>'; }).join('') +
+    (rest ? '<div class="hq-item muted hq-locked">？？？ ×' + rest + '（行いで開く。条件はひみつ）</div>' : '') + '</div></details>';
 }
 function pct(a, b) { return b > 0 ? Math.min(100, Math.round(a / b * 100)) : 0; }
 function mark(s) {
@@ -1534,7 +1584,7 @@ function countUp(root) {
     setTimeout(function () { el.style.width = el.getAttribute('data-w') + '%'; }, still ? 0 : 150);
   });
 }
-function dawnSteps(dw) {
+function dawnSteps(dw, hqList) {
   var lv0 = dw.from, lv1 = dw.to;
   var mates = dw.mates.length ? '<div class="op-sm">' + dw.mates.map(esc).join('・') + 'も起きた</div>' : '';
   var rows = dw.parts.map(function (o, i) {
@@ -1555,23 +1605,51 @@ function dawnSteps(dw) {
                         '<div class="dw-title">称号「' + esc(lv1.title) + '」</div>' + bar);
   else steps.push('<div class="dw-kicker">冒険の記録</div><div class="dw-steady"><div class="op-sm">今朝も、一歩前へ。</div><div class="dw-lv">Lv.' + lv1.level + '</div>' +
                   '<div class="dw-title">' + esc(lv1.title) + '</div>' + bar + '</div>');
-  return steps;
+  // 隠しクエスト（案⑥）：まだ見せていないものを、最後に別の1枚（3つずつ）。
+  // レベルの画面に足すと、小さい携帯（320×568）でレベルアップと重なった朝に2つ目以降が隠れたため分けた
+  return steps.concat(hqSteps(hqList === undefined ? (dw.hidden || []) : hqList));
+}
+function hqSteps(list) {
+  var out = [];
+  for (var i = 0; i < (list || []).length; i += 3) out.push('<div class="dw-kicker">ひそかな行いが、道をひらく</div><div class="dw-hq"><div class="dw-hq-seal" aria-hidden="true">🗝️</div>' + list.slice(i, i + 3).map(function (q) {
+    return '<div class="dw-hq-row"><span class="dw-hq-label">🗝️ 隠しクエスト達成：</span><span class="dw-hq-name">' + esc(q.icon) + ' <b>' + esc(q.name) + '</b></span><div class="op-sm">長老ムギ「' + esc(q.mugi) + '」</div></div>';
+  }).join('') + '</div>');
+  return out;
+}
+// 隠しクエストは「見せた印」を1つずつ覚える（checker 12/13 重大1：仲間の報告があとから入って開いた分も、次に開いたときに知らせる）。
+// 公開より前に開いていた分も、はじめて開いたときに1度だけ知らせる。覚えられない携帯では出さない
+function hqUnseen(p) {
+  var got = p && p.hidden && p.hidden.got || [];
+  return got.filter(function (q) { return lsGet('hq:' + ME + ':' + q.id) === null; });
+}
+function hqMark(list) {
+  list.forEach(function (q) { lsSet('hq:' + ME + ':' + q.id, q.night); });
+  return !list.length || lsGet('hq:' + ME + ':' + list[0].id) === list[0].night;
+}
+function hqLater(list, next) {
+  if (!list.length) { next(); return; }
+  opWait(function () {
+    if (!hqMark(list)) { next(); return; }
+    try { opSteps(hqSteps(list), { cls: 'dw' }, next); } catch (e) { next(); }
+  }, next);
 }
 function dawnLater(next) {
 try {
   var p = ME && DATA && DATA.players ? findPlayer(DATA, ME) : null, dw = p && p.dawn;
-  if (!dw) { next(); return; }
+  var hq = hqUnseen(p);   // まだ見せていない隠しクエスト
+  if (!dw) { hqLater(hq, next); return; }
   var key = 'dawn:' + ME + ':' + dw.night, seen = null;
   try { seen = localStorage.getItem(key); } catch (e) { next(); return; }   // 覚えられない携帯では毎回出さない
   if (seen !== null) {   // もう見た朝：あとから点が増えていたら（全員起床ボーナス）、差だけ一言
     var diff = dw.pts - (+seen || 0);
     if (diff > 0) { lsSet(key, String(dw.pts)); toast('☀ ' + md(nextDay(dw.night)) + 'の朝：全員起床ボーナス +' + diff + '点'); }
-    next(); return;
+    hqLater(hq, next); return;   // あとから開いた隠しクエストだけ1枚で知らせる
   }
   opWait(function () {
     lsSet(key, String(dw.pts));
     if (lsGet(key) !== String(dw.pts)) { next(); return; }   // 覚えられない携帯では出さない（開くたびに出るのを防ぐ。checker 小6）
-    try { opSteps(dawnSteps(dw), { cls: 'dw', onShow: function (k, inner) { countUp(inner); } }, next); } catch (e2) { next(); }
+    var show = hqMark(hq) ? hq : [];
+    try { opSteps(dawnSteps(dw, show), { cls: 'dw', onShow: function (k, inner) { countUp(inner); } }, next); } catch (e2) { next(); }
   }, next);
 } catch (e) { next(); }   // 通知で何か起きても、再判定・ヒヨリは出す（checker 小5）
 }
@@ -1715,6 +1793,7 @@ function maskMate(g, p) {
   if (!p || !p.adv || !ME || p.name === ME) return p;
   var q = JSON.parse(JSON.stringify(p)), a = q.adv, E = q.explore;
   delete a.bond; if (a.tonight) delete a.tonight.bonds;   // なつく判定は本人の画面だけ（2026-12-13）
+  delete q.hidden; delete q.dawn;                          // 隠しクエストも本人だけ（案⑥）
   var unb = function (e) { if (e) delete e.bond; };        // 図鑑の💛も本人だけ（checker 12/13 中2）
   (a.dex || []).forEach(function (r) { (r.entries || []).forEach(unb); }); (a.exploreDex || []).forEach(unb); unb(a.special);
   if (!iWoke(g)) {
@@ -2414,11 +2493,11 @@ function render(g) {
   // プレイヤー
   h.push('<div class="card"><h2>🧑‍🚀 プレイヤー <small>通算（月をまたいで貯まる）</small></h2>');
   g.players.forEach(function (p) {
-    var lv = p.lv, st = p.name === ME ? statsHtml(p) : '';   // 能力値の窓は自分の行だけ。出すときは右上の🔥連続の箱を外す（案⑤）
+    var lv = p.lv, st = p.name === ME ? statsHtml(p) : '', hd = p.name === ME ? hiddenHtml(p) : '';   // 能力値の窓・隠しクエストは自分の行だけ。窓を出すときは右上の🔥連続の箱を外す（案⑤⑥）
     h.push('<div class="player' + (st ? ' me' : '') + '"><div class="top"><div class="avatar">' + esc(p.name.charAt(0)) + '</div>' +
            '<div><div class="nm" style="font-weight:700">' + esc(p.name) + '</div>' +
            '<div class="lv">Lv.' + lv.level + ' ' + esc(lv.title) + '</div></div>' +
-           (st ? '' : '<div class="fire"><b>🔥' + p.streak + '</b><div class="muted">連続（最高 ' + p.best + '）</div></div>') + '</div>' + st +
+           (st ? '' : '<div class="fire"><b>🔥' + p.streak + '</b><div class="muted">連続（最高 ' + p.best + '）</div></div>') + '</div>' + st + hd +
            '<div class="bar xp" style="margin-top:10px"><i style="width:' + pct(lv.into, lv.need) + '%"></i></div>' +
            '<div class="wallet"><span class="muted">次のレベルまで ' + lv.toNext + '点</span>' +
            '<span>💰 <b' + (p.balance < 0 ? ' class="ng"' : '') + '>' + p.balance + '</b> pt <span class="muted">（獲得' + p.total + '・交換' + p.spent + '）</span></span></div>' +
@@ -2493,7 +2572,9 @@ function render(g) {
          '<b>🏰 古城</b><br>' +
          '探検の行き先。Lv3に届くまでは、起床⭕の朝に門番に追い返される（話は進まないだけで、罰はない）。その朝の⭕（と全員起床の点）で届けば通れる。届いたら3夜の話がある<br><br>' +
          '<b>📊 能力値</b><br>' +
-         '成績タブの自分の行に出る。🌅早起き＝起床⭕の数／🌙夜の守り＝おやすみ（就寝⭕）の数／🔥継続＝起床⭕の連続／🤝絆＝全員が起床⭕だった朝。「今週」は結果が出ている直近7夜で増えた分。記録から数えるだけで、ポイント・レベルには影響しない</div></details></div>');
+         '成績タブの自分の行に出る。🌅早起き＝起床⭕の数／🌙夜の守り＝おやすみ（就寝⭕）の数／🔥継続＝起床⭕の連続／🤝絆＝全員が起床⭕だった朝。「今週」は結果が出ている直近7夜で増えた分。記録から数えるだけで、ポイント・レベルには影響しない<br><br>' +
+         '<b>🗝️ 隠しクエスト</b><br>' +
+         'ふだんの行いで、ひそかに開くクエストが5つある。条件は開くまでひみつ。開いたら次にアプリを開いたとき通知で知らせ、成績タブの自分の行で見返せる。ポイント・アイテムは付かない。記録が直されると、開いたものが変わることがある</div></details></div>');
   h.push('</section>');
 
   // 下のメニュー（冒険が出せないときは、冒険と図鑑のボタンを出さない）
@@ -2897,7 +2978,7 @@ else checkUpdate(boot);
 // version.txt を保存なしで読み、印がちがえば ?v=新しい印 を付けたURLで開き直す（URLが変わるので新しいページが届く）。
 // 記録の読み込みやログインボーナスは、この確認のあと（最大2.5秒待つ）に始める：途中で開き直して受け取りの知らせが消えないように。
 // 同じ印へは1回しか開き直さない（届かなかったときに開き直しをくり返さないため）。見本・Apps Script 版では何もしない。
-var BUILD_ID = '2dcfb14cc1ed', UPD_LS = 'asakatsu-upd';
+var BUILD_ID = 'f54925fd8d77', UPD_LS = 'asakatsu-upd';
 function updUrl(v, loc) {
   var q = String(loc.search || '').replace(/^\?/, '').split('&').filter(function (x) { return x && !/^v=/.test(x); });
   q.push('v=' + v);
