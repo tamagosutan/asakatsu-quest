@@ -888,6 +888,41 @@
       animation: none !important; transition: none !important; }
     .dw-row, .rj, .dw-achieved, .dw-up, .dw-seal, .rj-promotion { opacity: 1; transform: none; }
   }
+  /* 古城・なつく（2026-12-13）：紙の上の、小さな旅の記録 */
+  .exp-btns { gap: 6px; }
+  .exp-btn { position: relative; min-width: 0; flex-basis: 0; padding: 8px 4px; min-height: 46px; line-height: 1.35; font-size: 13px; }
+  .exp-btn .exp-label { display: block; overflow-wrap: anywhere; }
+  .exp-btn .exp-level { display: block; margin-top: 2px; font-size: 10px; line-height: 1.2; font-weight: 600; }
+  .card .exp-btn.locked { opacity: 1; color: #5b5142; background: linear-gradient(#d8cbb3, #cbbda4); border: 1px dashed #80715a;
+    box-shadow: inset 0 1px 3px rgba(67,50,29,.16); }
+  .exp-btn.locked .exp-level::before { content: '🔒 '; font-size: 9px; }
+  .card .exp-btn.locked.on { border: 2px solid #8a5a20; padding: 7px 3px; background: linear-gradient(#e8d2a2, #d4bb89); color: #503c22; }
+  .exp-btn .exp-check { position: absolute; right: 3px; top: 1px; font-size: 11px; white-space: nowrap; color: #655021; }
+  .exp-btn:focus-visible { outline: 2px solid #704b1e; outline-offset: 2px; }
+  .castle-no { position: relative; border: 1px solid #ae9a78; border-left: 4px solid #8b806d; padding: 8px 10px;
+    background: linear-gradient(100deg, rgba(139,128,109,.14), rgba(255,245,216,.36)); }
+  .castle-no .exp-h { margin-top: 0; color: #564832; font-size: 13px; }
+  .castle-no .exp-find { margin: 5px 0; color: #554a3b; font-size: 12px; line-height: 1.6; }
+  .castle-no .castle-next { padding-top: 5px; border-top: 1px solid rgba(126,101,60,.25); color: #5b451f; font-size: 12px; }
+  .castle-no .castle-next strong { color: #674312; font-weight: 800; background: rgba(235,188,80,.28); box-shadow: 0 2px 0 rgba(183,134,40,.28); }
+  .bonds { margin: 7px 0 2px; display: grid; gap: 3px; }
+  .bond { min-width: 0; font-size: 12px; line-height: 1.55; padding: 4px 6px; border-radius: 5px; border-left: 2px solid #9c9686; color: #534c40; background: rgba(130,119,93,.09); overflow-wrap: anywhere; }
+  .bond .bond-label { font-size: 11.5px; font-weight: 700; }
+  .bond b { display: inline-block; font-weight: 600; }
+  .bond small { font-size: 10px; white-space: nowrap; color: #645849; }
+  .bond .muted { color: #645849; font-size: 10.5px; }
+  .bond.ok { border-color: #b88a2f; background: linear-gradient(100deg, rgba(244,203,92,.30), rgba(249,224,155,.15)); color: #60451b; }
+  .bond.ok .bond-label { color: #745018; }
+  .bond.wait { border-color: #9b9180; background: rgba(134,124,101,.09); }
+  .bond.gone { border-color: #85977a; background: rgba(133,158,117,.10); color: #4e5c45; }
+  .card .hint.bond-wait { color: #625440; font-size: 11px; line-height: 1.55; margin-top: 6px; padding-left: 7px; border-left: 2px dotted #a28c60; overflow-wrap: anywhere; }
+  /* 名前・💛・回数はひと続き。説明文だけを折り返す。 */
+  .dx { min-width: 0; gap: 5px; padding: 7px 6px; }
+  .dx > div { min-width: 0; white-space: nowrap; font-size: 11px; letter-spacing: -.02em; }
+  .dx > .ic { font-size: 21px; }
+  .dx > div > .muted { font-size: 10px; }
+  .dx .ds { white-space: normal; }
+  .bond-mk { display: inline-block; margin: 0 -1px; font-size: 9px; line-height: 1; vertical-align: 1px; }
 </style>
 </head>
 <body>
@@ -1283,6 +1318,18 @@ function progressRow(p) {
 // その人の今夜（今朝）の出会い。mine＝自分のカード（説明の一言も出す）
 // 正体の分からない相手を、文の中に小さな「？」で並べる（2026-12-11 画面整理：大きな「？」カードをやめた）
 function qDots(n) { var o = ''; for (var i = 0; i < n; i++) o += '<span class="ic mystery sm">？</span>'; return o; }
+// ヨアケモノがなつく（2026-12-13 案④）：今朝の判定の結果。自分の分だけ出す（仲間の分は maskMate で消す）
+function bondHtml(list) {
+  if (!list || !list.length) return '';
+  // 1匹1行だと長くなるので「なついた／様子見／帰った」の3行までにまとめる（1タブ1画面半の決まり）
+  var nm = function (b, extra) { return esc(b.icon) + '<b>' + esc(b.name) + '</b>' + (extra || ''); };
+  var okL = list.filter(function (b) { return b.ok; }), waitL = list.filter(function (b) { return !b.ok && !b.gone; }), goneL = list.filter(function (b) { return b.gone; });
+  var h = [];
+  if (okL.length) h.push('<div class="bond ok"><span class="bond-label">💛 なついた！ </span>' + okL.map(function (b) { return nm(b); }).join('・') + ' <span class="muted">相棒に選べる</span></div>');
+  if (waitL.length) h.push('<div class="bond wait"><span class="bond-label">🤍 まだ様子見：</span>' + waitL.map(function (b) { return nm(b, '<small>（' + (b.again ? 'また会えた・' : '') + 'あと' + b.left + '回）</small>'); }).join('・') + '</div>');
+  if (goneL.length) h.push('<div class="bond gone"><span class="bond-label">🍃 森へ帰った：</span>' + goneL.map(function (b) { return nm(b); }).join('・') + ' <span class="muted">また会えばチャンス</span></div>');
+  return '<div class="bonds">' + h.join('') + '</div>';
+}
 function encHtml(g, p, mine) {
   var a = p.adv, t = a.tonight, town = (g.world[t.town] || {}).name || '';
   var morning = md(nextDay(t.date)), h = [];
@@ -1293,11 +1340,13 @@ function encHtml(g, p, mine) {
     if (t.items && t.items.length) h.push('<div class="event">' + t.items.map(function (id) { var x = itemOf(id); return x.icon + ' ' + esc(x.name); }).join('・') + ' を使っている</div>');
     if (t.special) h.push('<div class="event">✨ 元日の朝、空のむこうに特別な光の気配……</div>');
     if (mine) h.push('<div class="hint">' + (t.bedState === 'wait' ? '🌙 おやすみ⭕でもう1匹。' : '') + '☀️ 起床⭕で' + (t.slots.length && t.slots[0].lit ? '出会える' : '正体が分かる') + '。寝坊すると逃げてしまう。</div>');
+    if (mine && a.bond && a.bond.pending.length) h.push('<div class="hint bond-wait">💛 起床⭕の朝、なつくか分かる：' + a.bond.pending.map(function (b) { return esc(b.icon) + esc(b.name) + '（あと' + b.left + '回）'; }).join('・') + '</div>');
   } else if (t.state === 'met') {
     h.push('<div class="enc-h">☀️ ' + morning + 'の朝の出会い</div><div class="mons">');
     t.slots.forEach(function (s) { h.push(monCard(s, 'met')); });
     if (t.hatsuhi) h.push(monCard({ icon: t.hatsuhi.icon, name: t.hatsuhi.name + '（まぼろし）', desc: t.hatsuhi.desc, rare: true, isNew: t.hatsuhi.isNew, count: 1 }, 'met'));
     h.push('</div>');
+    if (mine) h.push(bondHtml(t.bonds));
   } else {
     h.push('<div class="enc-h">👣 ' + morning + 'の朝、足あとだけ残っていた……' + qDots(t.slots.length) + (t.slots.length ? ' 逃げてしまった' : '') + '</div>');
     if (t.special) h.push('<div class="event">🌅 特別な光は、空へ帰っていった……（次は1年後）</div>');
@@ -1560,6 +1609,13 @@ function exResultHtml(g, o, mine) {
     return '<div class="exp-res' + (sec && o.secret.kind === 'clue' ? '' : ' muted') + '">' + pn + (o.state === 'well' ? 'が 🪣井戸をのぞいてきた。' : 'が ' + esc(E.icon) + esc(E.name) + 'をひと回りしてきた。') +
       (sec || (o.state === 'walk' ? '<div class="muted">今日は静かだった。</div>' : '')) + '</div>';
   }
+  if (o.state === 'repelled') {   // 古城の門番に追い返された（2026-12-13 案③）
+    var pl = mine ? findPlayer(g, ME) : null, left = pl && pl.explore ? pl.explore.toCastle : 0;
+    return '<div class="exp-res castle-no"><div class="exp-h">🛡️ ' + pn + 'が ' + esc(E.icon) + esc(E.name) + 'から追い返された</div>' +
+      '<div class="exp-find">「' + esc(o.text || '') + '」</div>' +
+      '<div class="muted castle-next">' + (mine ? 'いま Lv' + o.lv + '。' + (left > 0 ? '<strong>あと' + left + '点で、Lv' + o.need + 'の門が開く</strong>' : '<strong>もう門は開く。今夜もう一度挑もう</strong>')
+                                   : 'Lv' + o.need + 'で門が開く') + '</div></div>';   // 仲間のカードでは「あと何点」を出さない（checker 12/13 中1）
+  }
   if (o.state === 'stay') return '<div class="exp-res muted">' + pn + 'は村でお留守番していた。ムギ「今夜こそ、どっちへ行く？」</div>';
   if (o.state === 'late') return '<div class="exp-res muted">' + pn + 'は帰ってきたけど、ねぼけて何を見たか忘れてしまった……（今夜、同じ場所をもう一度選べる）</div>';
   if (o.state === 'noreport') return '<div class="exp-res muted">' + pn + 'は、まだ' + esc(E.name) + 'から帰ってきていない……</div>';
@@ -1571,6 +1627,7 @@ function exPrevLine(g, o) {
   var E = exInfo(g, o.dest), pn = pnOf(o.partner);
   var t = o.state === 'found' || o.state === 'finale' ? pn + 'が' + esc(E.icon) + esc(E.name) + 'で「' + esc(o.find.short) + '」' + (o.state === 'finale' ? 'に出会った' : 'を見つけた')
         : o.state === 'walk' ? pn + 'は' + esc(E.icon) + esc(E.name) + 'をひと回りした' : o.state === 'well' ? pn + 'は🪣井戸をのぞいた'
+        : o.state === 'repelled' ? pn + 'は' + esc(E.icon) + esc(E.name) + 'の門で追い返された'
         : o.state === 'stay' ? 'お留守番' : o.state === 'late' ? pn + 'はねぼけて忘れた' : o.state === 'noreport' ? pn + 'はまだ帰っていない' : '';
   if (t && o.secret && o.secret.kind === 'clue') t += '（🗝️ ' + esc(o.secret.icon) + esc(o.secret.name) + 'を見つけた）';
   return t ? '<div class="muted exp-prev">昨夜の探検：' + t + '</div>' : '';
@@ -1609,6 +1666,7 @@ function mateExplore(g, p) {
     var X = exInfo(g, o.dest);
     if (o.state === 'found' || o.state === 'finale') return iWoke(g) ? esc(X.icon) + ' ' + esc(o.find.short) : esc(X.icon) + ' ？（自分が起きると見える）';
     if (o.state === 'walk' || o.state === 'well') return iWoke(g) ? esc(X.icon) + (o.secret && o.secret.kind === 'clue' ? ' 🗝️' + esc(o.secret.icon) + esc(o.secret.name) : (o.state === 'well' ? ' 井戸' : ' 散歩')) : esc(X.icon) + ' ？（自分が起きると見える）';
+    if (o.state === 'repelled') return esc(X.icon) + ' 門で追い返された';
     return o.state === 'stay' ? '🏠 お留守番' : o.state === 'before' ? '' : '💤 収穫なし';
   }
   if (o && o.state === 'away') return esc(exInfo(g, o.dest).icon) + ' 探検中';
@@ -1621,6 +1679,9 @@ function mateExplore(g, p) {
 function maskMate(g, p) {
   if (!p || !p.adv || !ME || p.name === ME) return p;
   var q = JSON.parse(JSON.stringify(p)), a = q.adv, E = q.explore;
+  delete a.bond; if (a.tonight) delete a.tonight.bonds;   // なつく判定は本人の画面だけ（2026-12-13）
+  var unb = function (e) { if (e) delete e.bond; };        // 図鑑の💛も本人だけ（checker 12/13 中2）
+  (a.dex || []).forEach(function (r) { (r.entries || []).forEach(unb); }); (a.exploreDex || []).forEach(unb); unb(a.special);
   if (!iWoke(g)) {
     a.tonight.slots = (a.tonight.slots || []).filter(function (s) { return !s.explore; });
     var o = E && E.now;
@@ -1838,22 +1899,31 @@ function metMons(p) {
   (p.adv.exploreDex || []).forEach(function (e) { if (e.count && e.id) mons.push(e); });
   return mons;
 }
+// 相棒に選べる子：なついた子と、今の相棒（2026-12-13 案④。なつく前に選んだ相棒はそのまま）
+function bondMons(p) {
+  var ids = p.adv && p.adv.bond ? p.adv.bond.ids : null;
+  return metMons(p).filter(function (e) { return !ids || ids.indexOf(e.id) >= 0 || (p.partner && p.partner.id === e.id); });
+}
 function renderPartner(p, mons) {
   var mine = LOCKED && CAN_ACT && p.name === ME;
   return '<div class="partner-line"><span>🐾 相棒：' + (p.partner ? '<span class="ic">' + esc(p.partner.icon) + '</span> <b>' + esc(p.partner.name) + '</b>' : '<span class="muted">まだいない</span>') + '</span>' +
-    (mine && mons.length ? '<button class="mini-btn" data-act="partner">' + (p.partner ? '変える' : '選ぶ') + '</button>' : '') + '</div>';
+    (mine && mons.length ? '<button class="mini-btn" data-act="partner">' + (p.partner ? '変える' : '選ぶ') + '</button>' : '') + '</div>' +
+    (p.name === ME && !mons.length && metMons(p).length ? '<div class="hint">💛 相棒にできるのは、なついた子。出会った子は、起床⭕の朝に最大3回なつくチャンスがある</div>' : '');
 }
 // バッグタブのいちばん上の「アイテム」（自分の分だけ。2026-12-13 冒険タブから移した）
 function renderBagCard(g) {
   var p = ME && findPlayer(g, ME);
   if (!p || !p.items || !p.adv) return '';
-  return '<div class="card bagcard">' + renderBag(g, p) + renderPartner(p, metMons(p)) + '</div>';
+  return '<div class="card bagcard">' + renderBag(g, p) + renderPartner(p, bondMons(p)) + '</div>';
 }
 function showPartnerPicker() {
   var p = findPlayer(DATA, ME); if (!p || !p.adv) return;
-  var mons = metMons(p);
+  var mons = bondMons(p);
   var box = document.createElement('div'); box.className = 'pick';
-  var h = '<div class="pk-in"><h3>相棒を選ぶ</h3><div class="muted">選んだ子は、3人全員の画面で勇者のとなりにいる。</div><div class="boxgrid">';
+  var ids0 = p.adv.bond ? p.adv.bond.ids : null, keepOnly = p.partner && ids0 && ids0.indexOf(p.partner.id) < 0;   // 今の相棒がまだなついていない
+  var h = '<div class="pk-in"><h3>相棒を選ぶ</h3><div class="muted">選べるのは、なついた子💛。選んだ子は、3人全員の画面で勇者のとなりにいる。</div>' +
+          (keepOnly ? '<div class="hint">⚠️ 今の相棒の' + esc(p.partner.icon) + esc(p.partner.name) + 'は、まだなついていない。外したり替えたりすると、なつくまで選び直せない</div>' : '') +   // checker 12/13 中3
+          '<div class="boxgrid">';
   mons.forEach(function (e) {
     h += '<button class="bx' + (p.partner && p.partner.id === e.id ? ' buddy-on' : '') + '" data-partner="' + esc(e.id) + '" style="font-family:inherit;color:inherit;cursor:pointer">' +
          '<span class="ic">' + esc(e.icon) + '</span><div class="bn">' + esc(e.name) + '</div></button>';
@@ -2038,7 +2108,7 @@ function renderAdventure(g) {
 }
 function renderDexOf(p) {
   var a = p.adv, h = [];
-  h.push('<details class="dexbox"><summary><span class="region" style="margin:0">📖 図鑑 ' + a.seenCount + ' / ' + a.dexTotal + ' 種</span> <span class="muted">説明・まだの子（タップで開く）</span></summary>');
+  h.push('<details class="dexbox"><summary><span class="region" style="margin:0">📖 図鑑 ' + a.seenCount + ' / ' + a.dexTotal + ' 種' + (a.bond ? ' ・ 💛' + a.bond.ids.length : '') + '</span> <span class="muted">説明・まだの子（タップで開く）</span></summary>');
   var hidden = 0;
   a.dex.forEach(function (r) {
     if (!r.reached) { hidden++; return; }
@@ -2046,7 +2116,7 @@ function renderDexOf(p) {
     r.entries.forEach(function (e) {
       if (e.hiddenForMe) { h.push('<div class="dx"><span class="ic mystery">？</span><div class="muted">？？？ ×' + e.count + '<div class="ds">' + UNKNOWN_NOTE + '</div></div></div>'); return; }
       h.push(e.count
-        ? '<div class="dx' + (e.rare ? ' rare' : '') + '"><span class="ic">' + esc(e.icon) + '</span><div><b>' + esc(e.name) + '</b>' + (e.rare ? ' <span class="stars r">★</span>' : '') +
+        ? '<div class="dx' + (e.rare ? ' rare' : '') + '"><span class="ic">' + esc(e.icon) + '</span><div><b>' + esc(e.name) + '</b>' + (e.bond ? ' <span class="bond-mk" title="なついた">💛</span>' : '') + (e.rare ? ' <span class="stars r">★</span>' : '') +
           '<span class="muted"> ×' + e.count + '</span><div class="ds">' + esc(e.desc) + '</div></div></div>'
         : '<div class="dx"><span class="ic mystery">？</span><div class="muted">？？？</div></div>');   // まだの子は形もレアかどうかも見せない（2026-12-11）
     });
@@ -2056,7 +2126,7 @@ function renderDexOf(p) {
   h.push('<div class="region">探検で出会った子</div><div class="dexgrid">' + (a.exploreDex || []).map(function (e) {
     if (e.hiddenForMe) return '<div class="dx"><span class="ic mystery">？</span><div class="muted">？？？ ×' + e.count + '<div class="ds">' + UNKNOWN_NOTE + '</div></div></div>';
     return e.count
-      ? '<div class="dx rare"><span class="ic">' + esc(e.icon) + '</span><div><b>' + esc(e.name) + '</b><span class="muted"> ×' + e.count + '</span><div class="ds">' + esc(e.desc) + '</div></div></div>'
+      ? '<div class="dx rare"><span class="ic">' + esc(e.icon) + '</span><div><b>' + esc(e.name) + '</b>' + (e.bond ? ' <span class="bond-mk" title="なついた">💛</span>' : '') + '<span class="muted"> ×' + e.count + '</span><div class="ds">' + esc(e.desc) + '</div></div></div>'
       : '<div class="dx"><span class="ic mystery">？</span><div class="muted">？？？<div class="ds">' + esc(e.hint || '探検の先に……') + '</div></div></div>';
   }).join('') + '</div>');
   h.push('<div class="region">まぼろし・伝説</div><div class="dexgrid">' +
@@ -2098,7 +2168,8 @@ function exploreChoiceHtml(g, p) {
   var E = p.explore; if (!E) return '';
   if (!canActFor(p)) return '<div class="hint">自分の合言葉付きURLから開くと、ここで選べる。</div>';
   return '<div class="exp-btns">' + E.options.map(function (o) {
-    return '<button class="exp-btn' + (E.chosen === o.dest ? ' on' : '') + '" data-explore="' + esc(o.dest) + '">' + esc(o.btn) + (E.chosen === o.dest ? ' ✓' : '') + '</button>';
+    var label = esc(o.btn).replace(/（(Lv\d+から)）/, '<small class="exp-level">$1</small>');
+    return '<button class="exp-btn' + (E.chosen === o.dest ? ' on' : '') + (o.locked ? ' locked' : '') + '" data-explore="' + esc(o.dest) + '"><span class="exp-label">' + label + (E.chosen === o.dest ? ' <span class="exp-check">✓</span>' : '') + '</span></button>';
   }).join('') + '</div>';
 }
 // 冒険へ進むボタン（冒険の欄が描けなかったときは出さない：押しても行き先が無いため）
@@ -2378,7 +2449,14 @@ function render(g) {
          'レアの出やすさ：5%＋起床の連続1夜ごとに2%（最大＋10%）。全員達成の朝は、5%でレアがもう1匹来る<br>' +
          '次の町へ進むには、守り人の試練（その町に着いた次の夜から数える）とレベルの両方が必要<br>' +
          '出会いは記録から自動で決まるので、同じ記録なら何度開いても同じ結果<br>' +
-         'メンバーが増えたり記録が直されたりすると全員達成が数え直され、町・かけら・図鑑が戻ることがある</div></details></div>');
+         'メンバーが増えたり記録が直されたりすると全員達成が数え直され、町・かけら・図鑑が戻ることがある<br><br>' +
+         '<b>💛 なつく</b><br>' +
+         '出会った子は、そのあとの起床⭕の朝ごとに1回、最大3回なつくチャンスがある。レアほどなつきにくい<br>' +
+         '3回とも外れると森へ帰る（図鑑はそのまま。また会えば、またチャンス）。探検の結末・井戸・まぼろしの子は、会った朝になつく<br>' +
+         '相棒に選べるのは、なついた子（前から相棒だった子はそのまま。外すと、なつくまで選び直せない）<br>' +
+         '判定は12/14の朝から。ポイント・レベル・景品には影響しない。記録が直されると、なついた子が入れ替わることがある<br><br>' +
+         '<b>🏰 古城</b><br>' +
+         '探検の行き先。Lv3に届くまでは、起床⭕の朝に門番に追い返される（話は進まないだけで、罰はない）。その朝の⭕（と全員起床の点）で届けば通れる。届いたら3夜の話がある</div></details></div>');
   h.push('</section>');
 
   // 下のメニュー（冒険が出せないときは、冒険と図鑑のボタンを出さない）
@@ -2782,7 +2860,7 @@ else checkUpdate(boot);
 // version.txt を保存なしで読み、印がちがえば ?v=新しい印 を付けたURLで開き直す（URLが変わるので新しいページが届く）。
 // 記録の読み込みやログインボーナスは、この確認のあと（最大2.5秒待つ）に始める：途中で開き直して受け取りの知らせが消えないように。
 // 同じ印へは1回しか開き直さない（届かなかったときに開き直しをくり返さないため）。見本・Apps Script 版では何もしない。
-var BUILD_ID = 'ae4671875b49', UPD_LS = 'asakatsu-upd';
+var BUILD_ID = '193978e3fc38', UPD_LS = 'asakatsu-upd';
 function updUrl(v, loc) {
   var q = String(loc.search || '').replace(/^\?/, '').split('&').filter(function (x) { return x && !/^v=/.test(x); });
   q.push('v=' + v);
