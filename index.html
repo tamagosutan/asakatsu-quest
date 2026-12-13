@@ -736,6 +736,12 @@
     .dexgrid { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) { .bnav *, .card * { animation: none; transition: none; } }
+  /* 2026-12-13 払ってタブを切り替えたときの小さな動き（位置だけ。透明にはしない＝止まっても中身が見える） */
+  .tab.sw-l { animation: swL .22s ease-out; }
+  .tab.sw-r { animation: swR .22s ease-out; }
+  @keyframes swL { from { transform: translateX(28px); } to { transform: none; } }
+  @keyframes swR { from { transform: translateX(-28px); } to { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .tab.sw-l, .tab.sw-r { animation: none; } }
 </style>
 </head>
 <body>
@@ -2133,6 +2139,54 @@ document.addEventListener('click', function (ev) {
   if (b) { if (b.blur) b.blur(); showTab(b.getAttribute('data-tab-btn')); }
 });
 
+// ===== 左右に払ってタブを切り替える（2026-12-13 本人の希望。案A＝払い終わった時点で切り替え、指には吸い付かせない） =====
+// 右から左へ払う＝次のタブ、左から右＝前のタブ。順番は下メニューのボタンの並び（冒険が無いときは自動で抜ける）。端では止まる。
+// 縦スクロールのつもりの動きでは切り替えない：横の動きが SWIPE.min 以上、かつ縦の動きの SWIPE.ratio 倍以上のときだけ。
+var SWIPE = { min: 60, ratio: 1.8, maxMs: 700, edge: 16 };
+// 並びは下メニューのボタンだけから取る（画面の中にも「冒険で見る ›」など data-tab-btn のボタンがあるため。重なりも除く）
+function tabOrder() {
+  var o = [];
+  [].forEach.call(document.querySelectorAll('.bnav [data-tab-btn]'), function (b) { var id = b.getAttribute('data-tab-btn'); if (o.indexOf(id) < 0) o.push(id); });
+  return o;
+}
+function swipeTarget(dx, dy, ms, cur, order) {
+  if (!(ms <= SWIPE.maxMs)) return null;                       // ゆっくり動かした指は「読んでいる」とみなす
+  var ax = Math.abs(dx), ay = Math.abs(dy);
+  if (ax < SWIPE.min || ax < ay * SWIPE.ratio) return null;
+  var i = order.indexOf(cur); if (i < 0) return null;
+  var j = dx < 0 ? i + 1 : i - 1;
+  return j >= 0 && j < order.length ? order[j] : null;
+}
+// 全画面のもの（タイトル・物語・遊び方・選ぶ画面・演出・読み込み中）が出ているとき、入力欄・下メニュー・吹き出しの上では払っても切り替えない
+function swipeBlocked(target) {
+  if (document.querySelector('.ttl, .pro, .tut, .pick, .op, .busy')) return true;
+  return !!(target && target.closest && target.closest('input, textarea, select, .bnav, .hy-luck'));
+}
+var SW0 = null;
+document.addEventListener('touchstart', function (ev) {
+  SW0 = null;
+  if (!ev.touches || ev.touches.length !== 1 || swipeBlocked(ev.target)) return;
+  var t = ev.touches[0], w = window.innerWidth || 0;
+  if (t.clientX < SWIPE.edge || (w && t.clientX > w - SWIPE.edge)) return;   // 画面の端からの払いは、ブラウザの「戻る」に任せる
+  SW0 = { x: t.clientX, y: t.clientY, at: Date.now() };
+}, { passive: true });
+document.addEventListener('touchcancel', function () { SW0 = null; }, { passive: true });
+document.addEventListener('touchend', function (ev) {
+  var s = SW0; SW0 = null;
+  if (!s || !ev.changedTouches || !ev.changedTouches[0] || swipeBlocked(null)) return;
+  var t = ev.changedTouches[0], on = document.querySelector('.tab.on');
+  var to = swipeTarget(t.clientX - s.x, t.clientY - s.y, Date.now() - s.at, on ? on.getAttribute('data-tab') : '', tabOrder());
+  if (!to) return;
+  showTab(to);
+  slideIn(to, t.clientX < s.x ? 'l' : 'r');
+}, { passive: true });
+// 切り替わったことが分かるよう、新しいタブを横から少しだけ滑らせる（位置だけ動かす。止まっても中身は見える）
+function slideIn(id, dir) {
+  var el = document.querySelector('.tab[data-tab="' + id + '"]'); if (!el) return;
+  el.classList.remove('sw-l', 'sw-r'); void el.offsetWidth; el.classList.add('sw-' + dir);
+  setTimeout(function () { el.classList.remove('sw-' + dir); }, 400);
+}
+
 // ===== プロローグ（はじめて開いたときに流れる物語。タップで進む） =====
 // k：その場面の空の色 / fly：太陽が砕けてかけらが飛ぶ / end：最後の場面（旅人の名前とボタン）
 var PROLOGUE = [
@@ -2454,7 +2508,7 @@ else checkUpdate(boot);
 // version.txt を保存なしで読み、印がちがえば ?v=新しい印 を付けたURLで開き直す（URLが変わるので新しいページが届く）。
 // 記録の読み込みやログインボーナスは、この確認のあと（最大2.5秒待つ）に始める：途中で開き直して受け取りの知らせが消えないように。
 // 同じ印へは1回しか開き直さない（届かなかったときに開き直しをくり返さないため）。見本・Apps Script 版では何もしない。
-var BUILD_ID = '3d09e97d5305', UPD_LS = 'asakatsu-upd';
+var BUILD_ID = '9bf222e3e9d8', UPD_LS = 'asakatsu-upd';
 function updUrl(v, loc) {
   var q = String(loc.search || '').replace(/^\?/, '').split('&').filter(function (x) { return x && !/^v=/.test(x); });
   q.push('v=' + v);
