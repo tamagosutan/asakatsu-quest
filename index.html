@@ -888,6 +888,44 @@
       animation: none !important; transition: none !important; }
     .dw-row, .rj, .dw-achieved, .dw-up, .dw-seal, .rj-promotion { opacity: 1; transform: none; }
   }
+  /* 冒険書の断章（2026-12-13）：綴じ目と章扉のある古い本。本文の幅を確保し、封印の紙と区別する。 */
+  .ch-page { position: relative; margin: 10px -6px 0; padding: 16px 15px 17px 21px;
+    border: 1px solid #b58a49; border-left: 3px solid #9c723e; border-radius: 2px 7px 7px 2px;
+    background-color: #f4e3c2; color: #432e20; text-align: left;
+    background-image: linear-gradient(90deg, rgba(123,76,28,.15), transparent 16px),
+      linear-gradient(115deg, rgba(255,251,231,.65), rgba(255,246,218,.28)), url(img/ui_paper_grain.webp);
+    background-size: auto, auto, 320px 320px;
+    box-shadow: inset 5px 0 7px rgba(112,72,32,.10), inset 0 0 0 4px rgba(255,249,225,.3),
+      2px 2px 0 #c5a675, 4px 4px 0 #785835, 0 12px 24px rgba(16,8,18,.3); }
+  .ch-page::before { content: ''; position: absolute; inset: 6px 6px 6px 10px;
+    border: 1px solid rgba(144,99,43,.25); border-left: 0; border-radius: 0 3px 3px 0; pointer-events: none; }
+  .ch-no { display: flex; align-items: center; gap: 10px; color: #78532c;
+    font-size: 11px; font-weight: 700; line-height: 1.5; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+  .ch-no::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, #b58a49, transparent); }
+  .ch-title { margin-top: 5px; color: #4b301d; font: 700 20px/1.5 "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing: .03em; }
+  .ch-body { position: relative; margin-top: 12px; overflow-wrap: anywhere; }
+  .ch-body p { margin: 0 0 9px; font-size: 14px; line-height: 1.85; text-shadow: none; }
+  .ch-body p:last-child { margin-bottom: 0; }
+  .ch-pick { margin-top: 14px; display: grid; gap: 12px; }
+  .ch-btn { position: relative; box-sizing: border-box; width: 100%; min-height: 64px; padding: 16px 25px 16px 13px;
+    border: 1px solid #c49b58; border-radius: 3px 8px 8px 3px; background-color: #f1dbb2; color: #4b301d;
+    background-image: linear-gradient(115deg, rgba(255,251,231,.7), rgba(255,241,202,.25)), url(img/ui_paper_grain.webp);
+    background-size: auto, 320px 320px; box-shadow: inset 3px 0 #aa7e3c, inset 0 0 0 3px rgba(255,249,225,.35), 0 5px 12px rgba(16,8,18,.22);
+    font-family: inherit; font-weight: 500; font-size: 15px; line-height: 1.6; text-align: left; cursor: pointer; }
+  .ch-btn::after { content: '›'; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: #88602c; font: 22px/1 Georgia, serif; }
+  .ch-btn b { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ch-btn:active { background-color: #e3c38b; box-shadow: inset 3px 0 #986b2f, inset 0 2px 6px rgba(112,72,32,.18); }
+  .ch-btn:focus-visible { outline: 2px solid #ffe0a0; outline-offset: 4px; }
+  .ch-menu .ch-next { margin: 18px 4px 0; padding-top: 12px; border-top: 1px solid rgba(230,187,100,.25);
+    color: #d5c2a4; font-size: 11px; line-height: 1.85; text-align: left; text-shadow: 0 1px 3px #241322; }
+  html.nt .ch-page { background-color: #deccaa; }
+  html.nt .ch-btn { background-color: #dec69e; }
+  @media (max-height: 620px) {
+    .ch-page { padding-top: 12px; padding-bottom: 13px; }
+    .ch-title { margin-top: 4px; font-size: 19px; }
+    .ch-body { margin-top: 9px; }
+    .ch-body p { margin-bottom: 7px; line-height: 1.75; }
+  }
   /* 隠しクエスト（2026-12-13）：鍵の印を刻んだ冒険書。閉じた行の高さは増やさない。 */
   .hq { margin-top: 6px; font-size: 12px; color: var(--ink); }
   .hq summary { cursor: pointer; color: var(--ink2); font-size: 13px; line-height: 20px; }
@@ -1626,30 +1664,73 @@ function hqMark(list) {
   list.forEach(function (q) { lsSet('hq:' + ME + ':' + q.id, q.night); });
   return !list.length || lsGet('hq:' + ME + ':' + list[0].id) === list[0].night;
 }
-function hqLater(list, next) {
-  if (!list.length) { next(); return; }
+// 冒険書の断章（案⑦）：みんなの記録で開くので、印は携帯ごと（誰を選んでいても同じ）。1回に出すのは、まだ見せていない最初の1章だけ
+// （新しい携帯でまとめて9章流れないように。残りは次に開いたとき・物語ボタンから読める）。覚えられない携帯では出さない
+function chUnseen() {
+  var pages = DATA && DATA.chronicle && DATA.chronicle.pages || [];
+  return pages.filter(function (c) { return lsGet('chron:' + c.no) === null; }).slice(0, 1);
+}
+// 出す直前に、まだ見せていない章だけに絞り直す（checker 12/13 中1：自分を選ぶ前と後で予約が2つ入り、同じ章が2回出た）
+function chFresh(list) { return (list || []).filter(function (c) { return lsGet('chron:' + c.no) === null; }); }
+function chMark(list) {
+  list.forEach(function (c) { lsSet('chron:' + c.no, c.night); });
+  return !list.length || lsGet('chron:' + list[0].no) === list[0].night;
+}
+function chSteps(list) {
+  var n = DATA && DATA.chronicle ? DATA.chronicle.count : 9;
+  return (list || []).map(function (c) {
+    return '<div class="dw-kicker">冒険書の断章</div><div class="ch-page"><div class="ch-no">第' + (+c.no || 0) + '章 / 全' + n + '章</div>' +
+      '<div class="ch-title">' + esc(c.title) + '</div><div class="ch-body">' + (c.lines || []).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('') + '</div></div>';
+  });
+}
+function hqLater(list, next, chList) {
+  chList = chList || [];
+  if (!list.length && !chList.length) { next(); return; }
   opWait(function () {
-    if (!hqMark(list)) { next(); return; }
-    try { opSteps(hqSteps(list), { cls: 'dw' }, next); } catch (e) { next(); }
+    chList = chFresh(chList);
+    var hs = hqMark(list) ? list : [], cs = chMark(chList) ? chList : [];
+    if (!hs.length && !cs.length) { next(); return; }
+    try { opSteps(hqSteps(hs).concat(chSteps(cs)), { cls: 'dw' }, next); } catch (e) { next(); }
   }, next);
+}
+// 「📜 物語」ボタン：断章が1つでも開いていたら、はじまりの物語と冒険書を選ぶ。なければ今までどおりプロローグ
+function showStory() {
+  var C = DATA && DATA.chronicle;
+  if (!C || !C.pages || !C.pages.length) { showPrologue(playerNames()); return; }
+  var box = document.createElement('div'); box.className = 'op dawn dw ch-menu';
+  var bgD = IMG && IMG.town && IMG.town['0_dawn'] ? '<img class="op-bg d" src="' + IMG.base + 'town0_dawn.jpg" alt="">' : '';   // 通知と同じ夜明けの絵
+  box.innerHTML = bgD + '<div class="op-in"><div class="dw-kicker">物語</div><div class="ch-pick">' +
+    '<button class="ch-btn" data-st="pro">🌅 はじまりの物語</button>' +
+    '<button class="ch-btn" data-st="book">📜 冒険書の断章 <b>' + C.pages.length + '</b>/' + C.count + '</button></div>' +
+    '<div class="op-sm ch-next">' + (C.next ? '次の断章まで：' + [C.next > C.total ? 'みんなの起床⭕ あと ' + (C.next - C.total) + ' 回' : '', C.needTown ? '誰かがまだ見ぬ次の町に着く' : ''].filter(Boolean).join('・') : 'すべての断章が開いた') + '</div></div>' +
+    '<div class="op-tap">タップで閉じる</div>';
+  box.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('[data-st]');
+    box.remove();
+    if (!b) return;
+    if (b.getAttribute('data-st') === 'pro') showPrologue(playerNames());
+    else opSteps(chSteps(C.pages), { cls: 'dw' });
+  });
+  document.body.appendChild(box);
 }
 function dawnLater(next) {
 try {
   var p = ME && DATA && DATA.players ? findPlayer(DATA, ME) : null, dw = p && p.dawn;
-  var hq = hqUnseen(p);   // まだ見せていない隠しクエスト
-  if (!dw) { hqLater(hq, next); return; }
+  var hq = hqUnseen(p), ch = chUnseen();   // まだ見せていない隠しクエスト・冒険書の断章
+  if (!dw) { hqLater(hq, next, ch); return; }
   var key = 'dawn:' + ME + ':' + dw.night, seen = null;
   try { seen = localStorage.getItem(key); } catch (e) { next(); return; }   // 覚えられない携帯では毎回出さない
   if (seen !== null) {   // もう見た朝：あとから点が増えていたら（全員起床ボーナス）、差だけ一言
     var diff = dw.pts - (+seen || 0);
     if (diff > 0) { lsSet(key, String(dw.pts)); toast('☀ ' + md(nextDay(dw.night)) + 'の朝：全員起床ボーナス +' + diff + '点'); }
-    hqLater(hq, next); return;   // あとから開いた隠しクエストだけ1枚で知らせる
+    hqLater(hq, next, ch); return;   // あとから開いた隠しクエスト・断章だけを知らせる
   }
   opWait(function () {
     lsSet(key, String(dw.pts));
     if (lsGet(key) !== String(dw.pts)) { next(); return; }   // 覚えられない携帯では出さない（開くたびに出るのを防ぐ。checker 小6）
-    var show = hqMark(hq) ? hq : [];
-    try { opSteps(dawnSteps(dw, show), { cls: 'dw', onShow: function (k, inner) { countUp(inner); } }, next); } catch (e2) { next(); }
+    ch = chFresh(ch);
+    var show = hqMark(hq) ? hq : [], chShow = chMark(ch) ? ch : [];
+    try { opSteps(dawnSteps(dw, show).concat(chSteps(chShow)), { cls: 'dw', onShow: function (k, inner) { countUp(inner); } }, next); } catch (e2) { next(); }
   }, next);
 } catch (e) { next(); }   // 通知で何か起きても、再判定・ヒヨリは出す（checker 小5）
 }
@@ -2573,6 +2654,8 @@ function render(g) {
          '探検の行き先。Lv3に届くまでは、起床⭕の朝に門番に追い返される（話は進まないだけで、罰はない）。その朝の⭕（と全員起床の点）で届けば通れる。届いたら3夜の話がある<br><br>' +
          '<b>📊 能力値</b><br>' +
          '成績タブの自分の行に出る。🌅早起き＝起床⭕の数／🌙夜の守り＝おやすみ（就寝⭕）の数／🔥継続＝起床⭕の連続／🤝絆＝全員が起床⭕だった朝。「今週」は結果が出ている直近7夜で増えた分。記録から数えるだけで、ポイント・レベルには影響しない<br><br>' +
+         '<b>📜 冒険書の断章</b><br>' +
+         'みんなの起床⭕の合計（誰の⭕でも1つ）が増え、章の舞台の町に誰かが着くと、冒険書の断章が1章ずつ開く（全9章。必要な合計は人数に合わせて増えるので、仲間が増えると開いていた章がいったん閉じることがある）。開いたら次にアプリを開いたとき通知で1章ずつ出て、上の「📜 物語」からいつでも読み返せる。ポイント・アイテムは付かない<br><br>' +
          '<b>🗝️ 隠しクエスト</b><br>' +
          'ふだんの行いで、ひそかに開くクエストが5つある。条件は開くまでひみつ。開いたら次にアプリを開いたとき通知で知らせ、成績タブの自分の行で見返せる。ポイント・アイテムは付かない。記録が直されると、開いたものが変わることがある</div></details></div>');
   h.push('</section>');
@@ -2875,7 +2958,7 @@ document.addEventListener('click', function (ev) {
   var ln = ev.target.closest && ev.target.closest('a[data-line]');
   if (ln) { ev.preventDefault(); openLine(ln.getAttribute('href')); return; }
   var b = ev.target.closest && ev.target.closest('[data-act="prologue"]');
-  if (b) showPrologue(playerNames());
+  if (b) showStory();
   var t = ev.target.closest && ev.target.closest('[data-act="tutorial"]');
   if (t) showTutorial();
   var k = ev.target.closest && ev.target.closest('[data-act="pick"],[data-act="cls"]');
@@ -2978,7 +3061,7 @@ else checkUpdate(boot);
 // version.txt を保存なしで読み、印がちがえば ?v=新しい印 を付けたURLで開き直す（URLが変わるので新しいページが届く）。
 // 記録の読み込みやログインボーナスは、この確認のあと（最大2.5秒待つ）に始める：途中で開き直して受け取りの知らせが消えないように。
 // 同じ印へは1回しか開き直さない（届かなかったときに開き直しをくり返さないため）。見本・Apps Script 版では何もしない。
-var BUILD_ID = 'f54925fd8d77', UPD_LS = 'asakatsu-upd';
+var BUILD_ID = 'df5303a451d4', UPD_LS = 'asakatsu-upd';
 function updUrl(v, loc) {
   var q = String(loc.search || '').replace(/^\?/, '').split('&').filter(function (x) { return x && !/^v=/.test(x); });
   q.push('v=' + v);
