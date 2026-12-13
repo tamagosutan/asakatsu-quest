@@ -747,6 +747,147 @@
   header.slim.stuck { background-color: rgba(34,18,40,.86); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
                       box-shadow: 0 1px 0 rgba(199,154,63,.55), 0 4px 12px rgba(0,0,0,.35); padding-bottom: 6px; }
   @media (max-width: 360px) { header.slim { margin: 0 -10px; padding-left: 10px; padding-right: 10px; } }
+  /* 夜明けの通知・旅人ランク：夜明けの冒険書（2026-12-13） */
+  .op.dw, .op.rj-op { background: #211726; color: #fff2d4; box-sizing: border-box;
+    padding: max(24px, env(safe-area-inset-top)) 0 max(84px, calc(64px + env(safe-area-inset-bottom))); }
+  .op.dw::after, .op.rj-op::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 38%, rgba(38,22,27,.62), rgba(24,13,25,.90) 82%),
+      linear-gradient(180deg, rgba(28,15,29,.3), transparent 20%, rgba(28,15,29,.55)); }
+  .op.dw::before, .op.rj-op::before { content: ''; position: absolute; inset: 14px; z-index: 2; pointer-events: none;
+    border: 1px solid rgba(230,187,100,.38); border-radius: 100px 100px 8px 8px;
+    box-shadow: inset 0 0 0 5px rgba(28,15,25,.18); }
+  .op.dw .op-in, .op.rj-op .op-in { box-sizing: border-box; width: 100%; max-width: 416px; max-height: 100%;
+    padding: 16px 24px; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; animation: dwPage .65s ease both; }
+  .op.dw .op-big, .op.rj-op .op-big { font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+    font-size: clamp(22px, 7.2vw, 32px); line-height: 1.5; letter-spacing: .035em; white-space: nowrap;
+    color: #ffe7a6; text-shadow: 0 2px 3px #30180e, 0 0 24px rgba(255,191,71,.28); }
+  .op.dw .op-sm, .op.rj-op .op-sm { font-size: 13px; line-height: 1.8; color: #f1dcbb; text-shadow: 0 2px 4px #241322; }
+  .op.dw .op-tap, .op.rj-op .op-tap { bottom: max(30px, calc(22px + env(safe-area-inset-bottom)));
+    color: #e8d5b3; font-size: 11px; letter-spacing: .15em; }
+  .op.dw .op-tap::before, .op.rj-op .op-tap::before { content: '◆'; display: block; margin-bottom: 7px; color: #d8ad5d; font-size: 8px; }
+  .dw-kicker { margin-bottom: 16px; color: #e8c27c; font-size: 10px; font-weight: 700; letter-spacing: .23em; }
+  .dw-rule { width: 164px; max-width: 70%; height: 1px; margin: 18px auto;
+    background: linear-gradient(90deg, transparent, #d7a75a 25%, #ffe2a2 50%, #d7a75a 75%, transparent); }
+  .dw-seal { position: relative; display: grid; place-items: center; width: 100px; height: 100px; margin: 12px auto 24px;
+    border: 1px solid #ddb463; border-radius: 50%; color: #ffe4a0; font: 48px/1 Georgia, serif;
+    background: radial-gradient(circle, #a96928, #4b2e21 64%, #d5a554 66%, #623e23 69%);
+    box-shadow: 0 0 0 6px rgba(221,180,99,.1), 0 0 0 7px rgba(221,180,99,.3), 0 0 60px rgba(242,174,66,.24);
+    animation: dwSeal .85s cubic-bezier(.18,.7,.25,1) both; }
+  .dw-seal::before { content: ''; position: absolute; inset: -28px; border-radius: 50%; pointer-events: none;
+    background: repeating-conic-gradient(from 0deg, rgba(255,214,129,.18) 0deg 1deg, transparent 1deg 22.5deg);
+    -webkit-mask-image: radial-gradient(circle, transparent 48%, #000 55%, transparent 72%);
+    mask-image: radial-gradient(circle, transparent 48%, #000 55%, transparent 72%); }
+  .dw-seal::after { content: ''; position: absolute; inset: 7px; border: 1px solid rgba(255,232,175,.55); border-radius: inherit; }
+  .dw-achieved { animation: dwTitle .75s .15s ease both; }
+  .dw-ledger { position: relative; margin: 0 auto; padding: 22px 20px 16px; border: 3px solid #c19343; border-radius: 6px 6px 18px 18px;
+    background: radial-gradient(ellipse at top, #fff3d6, #efd29a); background-color: #f4dfb6; color: #432b18;
+    background-image: linear-gradient(110deg, rgba(255,249,224,.45), rgba(210,158,79,.12)), url(img/ui_paper_grain.webp);
+    background-size: auto, 320px 320px;
+    box-shadow: inset 0 0 0 1px #fff3cd, inset 0 0 22px rgba(131,77,23,.17), 0 12px 28px rgba(0,0,0,.25); }
+  .dw-ledger::before { content: ''; position: absolute; inset: 6px; border: 1px solid rgba(147,96,31,.4); border-radius: 2px 2px 12px 12px; pointer-events: none; }
+  .dw-ledger h3 { margin: 0 0 14px; font: 700 19px/1.5 "Hiragino Mincho ProN", "Yu Mincho", serif; }
+  .dw-rows { margin: 0 auto; max-width: 280px; }
+  .dw-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 0;
+    border-bottom: 1px solid rgba(134,86,35,.24); font-size: 13px; opacity: 1; animation: dwEntry .4s ease both; }
+  .dw-row span { min-width: 0; text-align: left; overflow-wrap: anywhere; }
+  .dw-row b { flex: none; color: #925018; font: 700 26px/1 Georgia, serif; }
+  .dw-row.dw-bonus { color: #68400e; background: linear-gradient(90deg, transparent, rgba(221,165,44,.16), transparent); }
+  .dw-row.dw-bonus b { color: #925018; text-shadow: 0 1px #fff7d9; }
+  .dw-total { margin-top: 16px; padding-top: 6px; color: #794413; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .dw-total small { display: block; font-size: 10px; letter-spacing: .18em; font-weight: 700; }
+  .dw-total b { display: inline-block; min-width: .65em; color: #7e3d12; font: 700 64px/1.15 Georgia, serif; text-shadow: 0 2px #fff5cf; }
+  .dw-saved { margin: 14px 0 0; color: #79562f; font-size: 11px; }
+  .dw-lv { margin-top: 12px; color: #f6e5c6; font-size: 20px; line-height: 1.6; }
+  .dw-lv b { color: #ffe0a0; }
+  .op.dw .op-big.dw-up { font: 700 clamp(36px, 12vw, 56px)/1.2 Georgia, serif; letter-spacing: .015em;
+    animation: dwAscend .85s cubic-bezier(.16,.8,.3,1) both; }
+  .dw-level-seal { width: 112px; height: 112px; margin-bottom: 26px; font-size: 60px; }
+  .dw-level-seal small { position: absolute; top: 20px; font: 700 9px/1 sans-serif; letter-spacing: .16em; }
+  .dw-level-seal b { margin-top: 15px; font-weight: 400; }
+  .dw-title { display: inline-block; margin-top: 12px; padding: 6px 20px; border-top: 1px solid #b88945; border-bottom: 1px solid #b88945;
+    color: #ffe2a4; font: 700 18px/1.6 "Hiragino Mincho ProN", "Yu Mincho", serif; }
+  .dw-bar { width: 250px; max-width: 100%; height: 9px; box-sizing: border-box; margin: 20px auto 0; padding: 2px;
+    border: 1px solid #bb9554; border-radius: 6px; background: #332128; box-shadow: 0 0 0 3px rgba(27,16,27,.3); overflow: hidden; }
+  .dw-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #bd8332, #ffe8a9);
+    box-shadow: 0 0 8px rgba(255,212,121,.5); transition: width .9s ease; }
+  .op.dw .dw-next { font-size: 11px; margin-top: 9px; }
+  .dw-steady { padding: 26px 8px; border-top: 1px solid #b88945; border-bottom: 1px solid #b88945; }
+  .dw-steady .dw-title { border: 0; padding: 0; margin: 4px 0 0; font-size: 17px; }
+  /* 共通の紋章。通常の印は従来と同じ行の高さに収める。 */
+  .rk { --rk-hi: #cbb79b; --rk-lo: #624734; --rk-ink: #fff2db; --rk-rim: #a58a61;
+    position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center;
+    box-sizing: border-box; width: 1.55em; height: 1.5em; padding: 0; vertical-align: -.1em; flex: none;
+    border: 1px solid var(--rk-rim); border-radius: 40% 40% 46% 46% / 25% 25% 65% 65%;
+    background: linear-gradient(145deg, var(--rk-hi), var(--rk-lo) 60%, var(--rk-hi)); color: var(--rk-ink);
+    box-shadow: inset 0 0 0 1px rgba(255,241,195,.3), 0 1px 2px rgba(40,23,12,.3);
+    font: 700 .85em/1 Georgia, serif; text-align: center; text-shadow: 0 1px 1px rgba(20,10,8,.8); }
+  .rk-E { --rk-hi: #a68b70; --rk-lo: #614c3d; }
+  .rk-D { --rk-hi: #8aab84; --rk-lo: #36543d; --rk-rim: #a1b889; }
+  .rk-C { --rk-hi: #a5b9c2; --rk-lo: #425a69; --rk-rim: #b1c5c9; }
+  .rk-B { --rk-hi: #b19abb; --rk-lo: #63466a; --rk-rim: #c9add3; }
+  .rk-A { --rk-hi: #ebc37a; --rk-lo: #9d5728; --rk-rim: #f2cf87; }
+  .rk-S { --rk-hi: #99503f; --rk-lo: #45212c; --rk-ink: #ffe59a; --rk-rim: #e8ba58;
+    border-style: double; border-width: 3px; box-shadow: 0 0 0 1px #825527, inset 0 0 6px rgba(255,194,68,.3), 0 1px 3px rgba(40,23,12,.4); }
+  .rk.rk-crest { display: flex; width: 102px; height: 114px; margin: 14px auto 24px; font-size: 58px; border-width: 3px;
+    box-shadow: inset 0 0 0 3px rgba(255,239,193,.26), 0 8px 18px rgba(25,10,17,.35), 0 0 40px rgba(235,177,72,.18);
+    animation: dwSeal .8s ease both; }
+  .rk-crest::before { content: ''; position: absolute; inset: 7px; border: 1px solid var(--rk-rim); border-radius: inherit; }
+  .rk-crest::after { content: '◆'; position: absolute; top: 8px; font: 10px/1 Georgia, serif; color: var(--rk-rim); }
+  .rk-S.rk-crest { border-width: 5px; outline: 1px solid #f2cc7e; outline-offset: 5px;
+    box-shadow: inset 0 0 0 3px #b1813e, 0 0 48px rgba(255,192,64,.3), 0 10px 22px rgba(25,10,17,.4); }
+  .rk-S.rk-crest::after { content: '✦'; top: 6px; font-size: 18px; }
+  .rj-list { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 16px; }
+  .rj { position: relative; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 7px 8px; align-items: center;
+    padding: 14px; border: 1px solid #ae8b52; border-radius: 5px 13px 13px 5px; text-align: left; color: #422b1b;
+    background: linear-gradient(120deg, #f9edcf, #e6cc9a); box-shadow: inset 3px 0 #9d7e50, inset 0 0 0 3px rgba(255,249,222,.4), 0 5px 12px rgba(20,9,19,.25);
+    opacity: 1; animation: dwEntry .55s ease both; }
+  .rj, .rj.up { background-color: #f4dfb6; background-image: linear-gradient(115deg, rgba(255,251,230,.5), rgba(216,163,75,.18)), url(img/ui_paper_grain.webp); background-size: auto, 320px 320px; }
+  .rj small { grid-column: 1 / -1; font-size: 11px; color: #654728; line-height: 1.6; }
+  .rj-nm { font-size: 15px; overflow-wrap: anywhere; line-height: 1.45; }
+  .rj-you { display: inline-block; margin-left: 5px; color: #72551f; font-size: 9px; font-weight: 400; white-space: nowrap; }
+  .rj-ch { display: inline-flex; align-items: center; gap: 8px; font-size: 23px; }
+  .rj-arrow { color: #85612e; font-size: 14px; }
+  .rj-ch > .rk:first-child { font-size: 13px; opacity: .8; }
+  .rj.up { border-color: #edc775; background-color: #ffe7b3;
+    box-shadow: inset 4px 0 #bb8225, inset 0 0 0 3px rgba(255,249,222,.5), 0 0 0 1px #986623, 0 6px 18px rgba(20,9,19,.3); }
+  .rj.up .rj-ch > .rk:last-child { filter: drop-shadow(0 0 5px rgba(185,117,21,.25)); }
+  .rj.me { outline: 1px solid #f6d992; outline-offset: 3px; }
+  .rj-status { float: right; font-weight: 700; color: #75400f; }
+  .rj.down .rj-status { font-weight: 400; color: #654728; }
+  .rj-heading { margin-bottom: 12px; color: #f7dfb3; font: 700 20px/1.5 "Hiragino Mincho ProN", "Yu Mincho", serif; }
+  .rj-promotion { animation: dwAscend .85s cubic-bezier(.16,.8,.3,1) both; }
+  .rank > div:nth-child(2) { min-width: 0; flex: 1; }
+  .rank .medal, .rank .pt { flex: none; }
+  .rk-pace { white-space: nowrap; font-size: 10.5px; line-height: 1.5; letter-spacing: -.02em; }
+  .rk-pace .rk { width: 1.3em; height: 1.25em; font-size: 1em; vertical-align: -.08em; margin: 0 1px; }
+  .rk-pace .rk-S { border-width: 1px; outline: none; }
+  @media (max-width: 360px) {
+    .op.dw .op-in, .op.rj-op .op-in { padding-left: 22px; padding-right: 22px; }
+    .dw-ledger { padding-left: 17px; padding-right: 17px; }
+    .rank { gap: 7px; padding-left: 0; padding-right: 0; }
+    .rank .medal { width: 24px; font-size: 22px; }
+    .rank .pt b { font-size: 20px; }
+    .rank .muted { font-size: 10px; }
+    .rank .rk-pace { font-size: 10px; }
+    .rj { padding: 12px; }
+  }
+  @media (max-height: 620px) {
+    .op.dw .op-in, .op.rj-op .op-in { padding-top: 10px; padding-bottom: 10px; }
+    .dw-seal { width: 76px; height: 76px; margin-top: 8px; margin-bottom: 18px; font-size: 36px; }
+    .dw-level-seal small { top: 12px; } .dw-level-seal b { font-size: 42px; }
+    .rk.rk-crest { width: 78px; height: 88px; font-size: 44px; margin-bottom: 18px; }
+    .dw-kicker { margin-bottom: 10px; }
+  }
+  @keyframes dwPage { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes dwSeal { from { opacity: 0; transform: scale(.78) rotate(-8deg); } to { opacity: 1; transform: none; } }
+  @keyframes dwTitle { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  @keyframes dwEntry { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
+  @keyframes dwAscend { 0% { opacity: 0; transform: scale(.85); } 65% { opacity: 1; transform: scale(1.035); } 100% { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .op.dw *, .op.dw *::before, .op.dw *::after, .op.rj-op *, .op.rj-op *::before, .op.rj-op *::after {
+      animation: none !important; transition: none !important; }
+    .dw-row, .rj, .dw-achieved, .dw-up, .dw-seal, .rj-promotion { opacity: 1; transform: none; }
+  }
 </style>
 </head>
 <body>
@@ -1269,6 +1410,118 @@ function secretOpeningLater(next) {
     showOpening(DATA, function () { next(); });
   })();
 }
+// ===== 夜明けの通知（2026-12-13 案①）と 旅人ランクの再判定（案②） =====
+// 漫画の「日課達成→数字が上がる→周りの見る目が変わる」を、朝活の言葉で出す。見た目の仕上げは Codex（骨組みだけここで作る）。
+// 通知：自分の起床⭕の朝、この携帯で最初に開いたとき1回。あとから全員起床ボーナスが付いたら、差の点だけ一言で出す。
+// 再判定：毎月1日以降に最初に開いたとき1回（その携帯で）。3人の結果を出し、昇格した人を大きく見せる。
+// どちらも「物語・遊び方・ログボ・扉の演出」が閉じてから出す。出せなくても画面は使える。
+function opWait(fn, giveUp) {
+  var tries = 0;
+  (function wait() {
+    if (document.querySelector('.pick, .tut, .pro, .op')) { if (++tries < 120) setTimeout(wait, 1000); else giveUp(); return; }
+    fn();
+  })();
+}
+function opSteps(steps, opts, done) {
+  var box = document.createElement('div'); box.className = 'op dawn ' + (opts.cls || '');
+  var bgD = IMG && IMG.town && IMG.town['0_dawn'] ? '<img class="op-bg d" src="' + IMG.base + 'town0_dawn.jpg" alt="">' : '';
+  box.innerHTML = bgD + '<div class="op-in"></div><div class="op-tap">タップで進む</div>';
+  var inner = box.querySelector('.op-in'), k = 0;
+  function show() {
+    inner.innerHTML = steps[k]; inner.style.animation = 'none'; void inner.offsetWidth; inner.style.animation = '';
+    box.querySelector('.op-tap').textContent = k === steps.length - 1 ? 'タップで閉じる' : 'タップで進む';
+    if (opts.onShow) opts.onShow(k, inner);
+  }
+  box.addEventListener('click', function () { if (++k < steps.length) show(); else { box.remove(); if (done) done(); } });
+  document.body.appendChild(box);
+  show();
+}
+// 数字を0から数え上げる（data-to の値まで）。動きを減らす設定の携帯では、すぐ最後の数字にする
+function countUp(root) {
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  [].forEach.call(root.querySelectorAll('[data-to]'), function (el) {
+    var to = +el.getAttribute('data-to') || 0, from = +el.getAttribute('data-from') || 0;
+    if (still || to === from) { el.textContent = to; return; }
+    var t0 = null, dur = 700;
+    function tick(ts) { if (t0 === null) t0 = ts; var r = Math.min(1, (ts - t0) / dur); el.textContent = Math.round(from + (to - from) * r); if (r < 1) requestAnimationFrame(tick); }
+    requestAnimationFrame(tick);
+  });
+  [].forEach.call(root.querySelectorAll('.dw-bar i[data-w]'), function (el) {
+    setTimeout(function () { el.style.width = el.getAttribute('data-w') + '%'; }, still ? 0 : 150);
+  });
+}
+function dawnSteps(dw) {
+  var lv0 = dw.from, lv1 = dw.to;
+  var mates = dw.mates.length ? '<div class="op-sm">' + dw.mates.map(esc).join('・') + 'も起きた</div>' : '';
+  var rows = dw.parts.map(function (o, i) {
+    return '<div class="dw-row' + (o.k === 'bonus' ? ' dw-bonus' : '') + '" style="animation-delay:' + (0.08 + i * 0.2) + 's"><span>' + esc(o.label) + '</span><b>+' + o.n + '</b></div>';
+  }).join('');
+  var steps = [
+    '<div class="dw-kicker">夜明けの通知</div><div class="dw-seal" aria-hidden="true">☀</div>' +
+      '<div class="op-sm">' + md(nextDay(dw.night)) + 'の朝</div><div class="op-big gold dw-achieved">日課クエスト達成</div><div class="dw-rule" aria-hidden="true"></div>' + mates,
+    '<div class="dw-kicker">朝の積み重ねを、力に。</div><div class="dw-ledger"><h3>手に入れた経験値</h3><div class="dw-rows">' + rows + '</div>' +
+      '<div class="dw-total"><small>今朝の合計</small>+<b data-to="' + dw.pts + '">0</b> 点</div><div class="dw-saved">冒険の記録に刻まれた</div></div>'
+  ];
+  // レベルの棒：上がったときは新しいレベルの最初から、上がらないときは前の位置から伸ばす
+  var w0 = dw.up ? 0 : pct(lv0.into, lv0.need), w1 = pct(lv1.into, lv1.need);
+  var bar = '<div class="dw-bar"><i style="width:' + w0 + '%" data-w="' + w1 + '"></i></div>' +
+            '<div class="op-sm dw-next">次のレベルまで ' + lv1.toNext + '点</div>';
+  if (dw.up) steps.push('<div class="dw-kicker">積み重ねた朝が、新しい力に。</div><div class="dw-seal dw-level-seal" aria-hidden="true"><small>LEVEL</small><b>' + lv1.level + '</b></div>' +
+                        '<div class="op-big gold dw-up">LEVEL UP!</div><div class="dw-lv">Lv.' + lv0.level + ' → <b>Lv.' + lv1.level + '</b></div>' +
+                        '<div class="dw-title">称号「' + esc(lv1.title) + '」</div>' + bar);
+  else steps.push('<div class="dw-kicker">冒険の記録</div><div class="dw-steady"><div class="op-sm">今朝も、一歩前へ。</div><div class="dw-lv">Lv.' + lv1.level + '</div>' +
+                  '<div class="dw-title">' + esc(lv1.title) + '</div>' + bar + '</div>');
+  return steps;
+}
+function dawnLater(next) {
+try {
+  var p = ME && DATA && DATA.players ? findPlayer(DATA, ME) : null, dw = p && p.dawn;
+  if (!dw) { next(); return; }
+  var key = 'dawn:' + ME + ':' + dw.night, seen = null;
+  try { seen = localStorage.getItem(key); } catch (e) { next(); return; }   // 覚えられない携帯では毎回出さない
+  if (seen !== null) {   // もう見た朝：あとから点が増えていたら（全員起床ボーナス）、差だけ一言
+    var diff = dw.pts - (+seen || 0);
+    if (diff > 0) { lsSet(key, String(dw.pts)); toast('☀ ' + md(nextDay(dw.night)) + 'の朝：全員起床ボーナス +' + diff + '点'); }
+    next(); return;
+  }
+  opWait(function () {
+    lsSet(key, String(dw.pts));
+    if (lsGet(key) !== String(dw.pts)) { next(); return; }   // 覚えられない携帯では出さない（開くたびに出るのを防ぐ。checker 小6）
+    try { opSteps(dawnSteps(dw), { cls: 'dw', onShow: function (k, inner) { countUp(inner); } }, next); } catch (e2) { next(); }
+  }, next);
+} catch (e) { next(); }   // 通知で何か起きても、再判定・ヒヨリは出す（checker 小5）
+}
+function rankSteps(g) {
+  var js = g.players.filter(function (p) { return p.rank && p.rank.judged; });
+  var mon = +js[0].rank.judged.month.slice(5, 7);
+  var steps = ['<div class="dw-kicker">月に一度、積み重ねの証を。</div><div class="dw-seal" aria-hidden="true">✦</div>' +
+    '<div class="op-sm">' + mon + '月の記録で</div><div class="op-big gold">旅人ランク 再判定</div><div class="dw-rule" aria-hidden="true"></div><div class="op-sm">仲間と迎える、新しい一か月</div>'];
+  steps.push('<div class="dw-kicker">' + mon + '月の冒険の記録</div><div class="rj-heading">旅人たちの新しい証</div><div class="rj-list">' + js.map(function (p, i) {
+    var j = p.rank.judged;
+    return '<div class="rj' + (j.up ? ' up' : j.down ? ' down' : '') + (p.name === ME ? ' me' : '') + '" style="animation-delay:' + (0.15 + i * 0.35) + 's">' +
+      '<b class="rj-nm">' + esc(p.name) + (p.name === ME ? '<span class="rj-you">あなた</span>' : '') + '</b><span class="rj-ch"><span class="rk rk-' + j.from + '">' + j.from + '</span><span class="rj-arrow">→</span><span class="rk rk-' + j.to + '">' + j.to + '</span></span>' +
+      '<small>起床 ' + j.ok + '/' + j.days + '朝（' + Math.round(j.rate * 100) + '%）<span class="rj-status">' + (j.up ? '昇格！' : j.down ? '1段下がった' : 'そのまま') + '</span></small></div>';
+  }).join('') + '</div>');
+  var me = ME ? findPlayer(g, ME) : null, mj = me && me.rank && me.rank.judged;
+  if (mj && mj.up) steps.push('<div class="dw-kicker">新たな旅人の証</div><div class="rk rk-' + mj.to + ' rk-crest">' + mj.to + '</div>' +
+    '<div class="op-sm">' + esc(me.name) + '</div><div class="op-big gold rj-promotion">' + mj.to + '級に昇格！</div><div class="dw-rule" aria-hidden="true"></div><div class="op-sm">' + mj.from + '級 → ' + mj.to + '級</div>');
+  return steps;
+}
+function rankLater(next) {
+try {
+  var g = DATA, j = g && g.players ? g.players.filter(function (p) { return p.rank && p.rank.judged; }) : [];
+  if (!j.length) { next(); return; }
+  var key = 'rank:' + j[0].rank.judged.month;
+  if (hySeen(key)) { next(); return; }
+  opWait(function () {
+    hyMark(key);
+    if (!hySeen(key)) { next(); return; }   // 覚えられない携帯では出さない
+    try { opSteps(rankSteps(g), { cls: 'rj-op' }, next); } catch (e2) { next(); }
+  }, next);
+} catch (e) { next(); }
+}
+function rankBadge(p) { return p && p.rank ? '<span class="rk rk-' + p.rank.grade + '">' + p.rank.grade + '</span>' : ''; }
+
 // 冒険の上の「手がかり帳」（最初の手がかりが見えてから）。扉が開いたら隠し部屋への入口になる
 function secretBoardHtml(g) {
   var v = secretView(g); if (!v || !v.any) return '';
@@ -1724,7 +1977,7 @@ function showPicker(step) {
       location.replace(location.pathname);   // URLに残っている古い合言葉を外して開き直す
       return;
     }
-    if (w) { ME = w.getAttribute('data-pick'); lsSet(ME_KEY, ME); BOX_VIEW = null; drawCls(); }
+    if (w) { ME = w.getAttribute('data-pick'); lsSet(ME_KEY, ME); BOX_VIEW = null; drawCls(); dawnLater(function () {}); }   // 選んだ人の今朝の通知（選ぶ画面が閉じてから。checker 小7）
     else if (c) {
       var cid = c.getAttribute('data-cls');
       box.remove();
@@ -1969,7 +2222,7 @@ function render(g) {
   var hasWorld = g.world && g.players.length && g.players[0].adv;
   if (hasWorld) { try { h.push('<div class="bgscene">' + sceneHtml(townOf(findPlayer(g, ME) || g.players[0]), phaseOf(g.now), 'bg') + '</div>'); } catch (e) { /* 背景が描けなくても画面は出す */ } }
   if (g.world) {   // 2026-12-11 ロゴはタイトル画面に任せ、ここは細い帯（名前・記録の時刻・遊び方・物語）
-    h.push('<header class="slim">' + (hasWorld ? '<div class="hd-left"><button class="story-btn" data-act="pick">👤 ' + (ME ? esc(ME) : '自分を選ぶ') + '</button></div>' : '<div></div>') +
+    h.push('<header class="slim">' + (hasWorld ? '<div class="hd-left"><button class="story-btn" data-act="pick">' + (ME ? rankBadge(findPlayer(g, ME)) + ' ' + esc(ME) : '👤 自分を選ぶ') + '</button></div>' : '<div></div>') +
            '<div class="sub">' + esc(String(g.now).slice(5).replace('-', '/')) + '<span class="hd-at"> 時点</span></div>' +
            '<div class="hd-btns"><button class="story-btn" data-act="tutorial">❓ 遊び方</button><button class="story-btn" data-act="prologue">📜 物語</button></div></header>');
   } else {   // 冒険が無い古いデータのときは、今までどおりロゴを出す
@@ -2041,12 +2294,16 @@ function render(g) {
   h.push('<div class="card"><h2>🏆 ' + mon + '月のランキング <small>毎月リセット</small></h2>');
   g.ranking.forEach(function (r) {
     var m = r.rank ? (medals[r.rank - 1] || r.rank + '位') : '―';
-    h.push('<div class="rank"><div class="medal">' + m + '</div><div><div class="nm">' + esc(r.name) + '</div>' +
-           '<div class="muted">就寝⭕' + r.bed + ' ・ 起床⭕' + r.wake + ' ・ ボーナス' + r.bonus + '点</div></div>' +
+    var rp = findPlayer(g, r.name), rr = rp && rp.rank;
+    h.push('<div class="rank"><div class="medal">' + m + '</div><div><div class="nm">' + rankBadge(rp) + ' ' + esc(r.name) + '</div>' +
+           '<div class="muted">就寝⭕' + r.bed + ' ・ 起床⭕' + r.wake + ' ・ ボーナス' + r.bonus + '点</div>' +
+           (rr && !rr.pace.ready ? '<div class="muted rk-pace">今月 ' + rr.pace.days + '朝目・予想は7朝から</div>' : '') +
+           (rr && rr.pace.ready ? '<div class="muted rk-pace" title="今月の起床 ' + rr.pace.ok + '/' + rr.pace.days + '朝">今月 ' + Math.round(rr.pace.rate * 100) + '%→<span class="rk rk-' + rr.pace.grade + '">' + rr.pace.grade + '</span>級ペース</div>' : '') +
+           '</div>' +
            '<div class="pt"><b>' + r.total + '</b><span class="muted"> 点</span></div></div>');
   });
   if (t.privilege) h.push('<div class="reward">👑 1位の特権：' + esc(t.privilege) + '</div>');
-  h.push('<div class="muted" style="margin-top:8px">同点なら起床⭕が多い人が上。それも同じなら同率。</div></div>');
+  h.push('<div class="muted" style="margin-top:8px">同点なら起床⭕が多い人が上。それも同じなら同率。</div></div>');   // 旅人ランクのきまりは「ルール」の中（成績タブを長くしない。checker 中4）
 
   // プレイヤー
   h.push('<div class="card"><h2>🧑‍🚀 プレイヤー <small>通算（月をまたいで貯まる）</small></h2>');
@@ -2111,6 +2368,10 @@ function render(g) {
          '自分の行のかっこに実際の時刻を書くと、ボットが見た時刻より優先される（例：' + exName + '24:00(23:50)  6:00(6:05)）<br>' +
          '日付は「夜の日付」。朝4時より前の投稿は前の夜の分、4時〜正午の最初の投稿が起床の報告<br>' +
          'メンバーが増えたり名前を登録し直したりすると、過去の全員達成も数え直されます<br><br>' +
+         '<b>🎖️ 旅人ランク（E〜S）</b><br>' +
+         '3人ともE級から。毎月1日に、先月の起床率で判定：S 90%・A 75%・B 60%・C 45%・D 30%以上<br>' +
+         '上がるのは何段でも一気に、下がるのは1か月に1段まで。朝が7回に満たない月は判定しない<br>' +
+         '成績の「○級ペース」は、今月このままいったときの次の判定（7朝目から出る）<br><br>' +
          '<b>🗺️ 冒険（アケボノ諸島）</b><br>' +
          '起床⭕の朝に、いる町のヨアケモノ1匹と出会う。就寝⭕もしていたら、もう1匹<br>' +
          '夜のうちは影だけ見える。寝坊すると逃げる（図鑑に入らない）<br>' +
@@ -2479,7 +2740,7 @@ try {
     try { if (other) { var lx = itemOf(LOGIN_GOT.item); toast('🎁 ログインボーナス：' + lx.icon + ' ' + lx.name + '（冒険のバッグへ）'); } else showLogin(LOGIN_GOT); } catch (e5) { /* 出なくてもバッグには入っている */ }
   }
   if (START_NOTE) toast(START_NOTE);
-  try { secretOpeningLater(function () { try { hyLuckLater(); } catch (e7) { /* 出なくても画面は使える */ } }); } catch (e6) { /* ヒヨリが出なくても画面は使える */ }
+  try { secretOpeningLater(function () { dawnLater(function () { rankLater(function () { try { hyLuckLater(); } catch (e7) { /* 出なくても画面は使える */ } }); }); }); } catch (e6) { /* ヒヨリが出なくても画面は使える */ }
 } catch (e) { /* 物語やお知らせが出なくても画面は使える */ }
 }
 
@@ -2521,7 +2782,7 @@ else checkUpdate(boot);
 // version.txt を保存なしで読み、印がちがえば ?v=新しい印 を付けたURLで開き直す（URLが変わるので新しいページが届く）。
 // 記録の読み込みやログインボーナスは、この確認のあと（最大2.5秒待つ）に始める：途中で開き直して受け取りの知らせが消えないように。
 // 同じ印へは1回しか開き直さない（届かなかったときに開き直しをくり返さないため）。見本・Apps Script 版では何もしない。
-var BUILD_ID = 'c2972aa0ba7c', UPD_LS = 'asakatsu-upd';
+var BUILD_ID = 'ae4671875b49', UPD_LS = 'asakatsu-upd';
 function updUrl(v, loc) {
   var q = String(loc.search || '').replace(/^\?/, '').split('&').filter(function (x) { return x && !/^v=/.test(x); });
   q.push('v=' + v);
