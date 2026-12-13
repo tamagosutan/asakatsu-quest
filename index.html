@@ -888,6 +888,25 @@
       animation: none !important; transition: none !important; }
     .dw-row, .rj, .dw-achieved, .dw-up, .dw-seal, .rj-promotion { opacity: 1; transform: none; }
   }
+  /* 能力値の窓（2026-12-13）：紙に記す旅人の能力表。2列×2段・高さ78px。
+     添え字は下段へ。320pxでも名前・3桁の数字・今週の増分をすべて見せる。 */
+  .stat-win { position: relative; margin-top: 8px; padding: 6px 8px; min-width: 0;
+    border: 1px solid var(--gold-d); border-radius: 3px;
+    background: linear-gradient(120deg, var(--paper1), var(--paper2));
+    box-shadow: inset 0 0 0 1px rgba(255,244,205,.65);
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; }
+  .stat-win::before { content: ''; position: absolute; top: 10px; bottom: 8px; left: 50%; width: 1px;
+    background: linear-gradient(transparent, rgba(147,96,31,.4) 20%, rgba(147,96,31,.4) 80%, transparent); }
+  .st-h { position: absolute; top: -7px; left: 9px; padding: 0 5px; background: var(--paper1);
+    color: var(--ink2); font-size: 10px; line-height: 12px; font-weight: 700; letter-spacing: .15em; }
+  .st-row { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; grid-template-rows: 20px 11px;
+    align-items: center; column-gap: 3px; min-width: 0; white-space: nowrap; }
+  .st-ic { font-size: 13px; line-height: 1; text-align: center; }
+  .st-nm { color: var(--ink); font-size: 11px; line-height: 20px; font-weight: 600; }
+  .st-v { color: var(--ink); font-family: Georgia, "Times New Roman", serif; font-size: 22px; line-height: 20px;
+    font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+  .st-x { grid-column: 2 / -1; justify-self: end; color: var(--ink2); font-size: 10px; line-height: 11px;
+    font-variant-numeric: tabular-nums; }
   /* 古城・なつく（2026-12-13）：紙の上の、小さな旅の記録 */
   .exp-btns { gap: 6px; }
   .exp-btn { position: relative; min-width: 0; flex-basis: 0; padding: 8px 4px; min-height: 46px; line-height: 1.35; font-size: 13px; }
@@ -940,6 +959,22 @@ function esc(s) {
   });
 }
 function md(s) { var p = s.split('-'); return (+p[1]) + '/' + (+p[2]); }
+// 能力値の窓（2026-12-13 案⑤）：記録から数えた4つ。古いデータ（stats が無い）では出さない
+function statsHtml(p) {
+  var s = p && p.stats; if (!s) return '';
+  var wk = s.week || {}, n = function (v) { return v || 0; };   // 一部が欠けても「undefined」と出さない
+  var row = function (ic, name, val, extra, how) {
+    return '<div class="st-row" title="' + esc(how) + '"><span class="st-ic">' + ic + '</span><span class="st-nm">' + name + '</span>' +
+           '<b class="st-v">' + val + '</b><span class="st-x">' + extra + '</span></div>';
+  };
+  var plus = function (n) { return n ? '今週＋' + n : ''; };
+  return '<div class="stat-win"><div class="st-h">能力値</div>' +
+    row('🌅', '早起き', n(s.wake), plus(wk.wake), '起床⭕の通算') +
+    row('🌙', '夜の守り', n(s.bed), plus(wk.bed), 'おやすみ（就寝⭕）の通算') +
+    row('🔥', '継続', n(s.streak), '最高 ' + n(s.best), '起床⭕の連続（今・最高）') +
+    row('🤝', '絆', n(s.team), plus(wk.team), '全員が起床⭕だった朝') +
+    '</div>';
+}
 function pct(a, b) { return b > 0 ? Math.min(100, Math.round(a / b * 100)) : 0; }
 function mark(s) {
   if (s === 'ok') return '<span class="ok">⭕</span>';
@@ -2379,11 +2414,11 @@ function render(g) {
   // プレイヤー
   h.push('<div class="card"><h2>🧑‍🚀 プレイヤー <small>通算（月をまたいで貯まる）</small></h2>');
   g.players.forEach(function (p) {
-    var lv = p.lv;
-    h.push('<div class="player"><div class="top"><div class="avatar">' + esc(p.name.charAt(0)) + '</div>' +
+    var lv = p.lv, st = p.name === ME ? statsHtml(p) : '';   // 能力値の窓は自分の行だけ。出すときは右上の🔥連続の箱を外す（案⑤）
+    h.push('<div class="player' + (st ? ' me' : '') + '"><div class="top"><div class="avatar">' + esc(p.name.charAt(0)) + '</div>' +
            '<div><div class="nm" style="font-weight:700">' + esc(p.name) + '</div>' +
            '<div class="lv">Lv.' + lv.level + ' ' + esc(lv.title) + '</div></div>' +
-           '<div class="fire"><b>🔥' + p.streak + '</b><div class="muted">連続（最高 ' + p.best + '）</div></div></div>' +
+           (st ? '' : '<div class="fire"><b>🔥' + p.streak + '</b><div class="muted">連続（最高 ' + p.best + '）</div></div>') + '</div>' + st +
            '<div class="bar xp" style="margin-top:10px"><i style="width:' + pct(lv.into, lv.need) + '%"></i></div>' +
            '<div class="wallet"><span class="muted">次のレベルまで ' + lv.toNext + '点</span>' +
            '<span>💰 <b' + (p.balance < 0 ? ' class="ng"' : '') + '>' + p.balance + '</b> pt <span class="muted">（獲得' + p.total + '・交換' + p.spent + '）</span></span></div>' +
@@ -2456,7 +2491,9 @@ function render(g) {
          '相棒に選べるのは、なついた子（前から相棒だった子はそのまま。外すと、なつくまで選び直せない）<br>' +
          '判定は12/14の朝から。ポイント・レベル・景品には影響しない。記録が直されると、なついた子が入れ替わることがある<br><br>' +
          '<b>🏰 古城</b><br>' +
-         '探検の行き先。Lv3に届くまでは、起床⭕の朝に門番に追い返される（話は進まないだけで、罰はない）。その朝の⭕（と全員起床の点）で届けば通れる。届いたら3夜の話がある</div></details></div>');
+         '探検の行き先。Lv3に届くまでは、起床⭕の朝に門番に追い返される（話は進まないだけで、罰はない）。その朝の⭕（と全員起床の点）で届けば通れる。届いたら3夜の話がある<br><br>' +
+         '<b>📊 能力値</b><br>' +
+         '成績タブの自分の行に出る。🌅早起き＝起床⭕の数／🌙夜の守り＝おやすみ（就寝⭕）の数／🔥継続＝起床⭕の連続／🤝絆＝全員が起床⭕だった朝。「今週」は結果が出ている直近7夜で増えた分。記録から数えるだけで、ポイント・レベルには影響しない</div></details></div>');
   h.push('</section>');
 
   // 下のメニュー（冒険が出せないときは、冒険と図鑑のボタンを出さない）
@@ -2860,7 +2897,7 @@ else checkUpdate(boot);
 // version.txt を保存なしで読み、印がちがえば ?v=新しい印 を付けたURLで開き直す（URLが変わるので新しいページが届く）。
 // 記録の読み込みやログインボーナスは、この確認のあと（最大2.5秒待つ）に始める：途中で開き直して受け取りの知らせが消えないように。
 // 同じ印へは1回しか開き直さない（届かなかったときに開き直しをくり返さないため）。見本・Apps Script 版では何もしない。
-var BUILD_ID = '193978e3fc38', UPD_LS = 'asakatsu-upd';
+var BUILD_ID = '2dcfb14cc1ed', UPD_LS = 'asakatsu-upd';
 function updUrl(v, loc) {
   var q = String(loc.search || '').replace(/^\?/, '').split('&').filter(function (x) { return x && !/^v=/.test(x); });
   q.push('v=' + v);
