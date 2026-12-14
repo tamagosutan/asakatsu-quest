@@ -1702,7 +1702,7 @@ function showStory() {
   box.innerHTML = bgD + '<div class="op-in"><div class="dw-kicker">物語</div><div class="ch-pick">' +
     '<button class="ch-btn" data-st="pro">🌅 はじまりの物語</button>' +
     '<button class="ch-btn" data-st="book">📜 冒険書の断章 <b>' + C.pages.length + '</b>/' + C.count + '</button></div>' +
-    '<div class="op-sm ch-next">' + (C.next ? '次の断章まで：' + [C.next > C.total ? 'みんなの起床⭕ あと ' + (C.next - C.total) + ' 回' : '', C.needTown ? '誰かがまだ見ぬ次の町に着く' : ''].filter(Boolean).join('・') : 'すべての断章が開いた') + '</div></div>' +
+    '<div class="op-sm ch-next">' + (C.next ? '次の断章まで：' + [C.next > C.total ? 'これまでのみんなの起床⭕ あと ' + (C.next - C.total) + ' 回' : '', C.needTown ? '誰かがまだ見ぬ次の町に着く' : ''].filter(Boolean).join('・') : 'すべての断章が開いた') + '</div></div>' +
     '<div class="op-tap">タップで閉じる</div>';
   box.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-st]');
@@ -2472,7 +2472,8 @@ function renderTodo(g) {
                                   : '🗝️ ' + esc(c.guard) + 'の試練：' + esc(c.trial) + ' <b>' + c.now + ' / ' + c.need + '</b>') : '🚪 塔の扉の前');
   }
   var t = g.team;
-  if (t) cont.push('🤝 チームの全員達成：<b>' + t.days + (t.target > 0 ? ' / ' + t.target : '') + '日</b>');
+  if (t) cont.push(t.wakes === undefined ? '🤝 チームの全員達成：<b>' + t.days + (t.target > 0 ? ' / ' + t.target : '') + '日</b>'
+                                         : '🤝 今月のみんなの起床⭕：<b>' + t.wakes + (t.target > 0 ? ' / ' + t.target : '') + '回</b>');
   var sv = secretView(g);
   if (sv && !sv.opened) cont.push('🔔 ' + esc(sv.S.title) + '：手がかり <b>' + sv.clues.filter(function (c) { return c.night; }).length + ' / ' + sv.clues.length + '</b>');
   if (cont.length) h.push('<div class="card"><h2>🧭 続けるミッション</h2><div class="cont">' + cont.map(function (x) { return '<div>' + x + '</div>'; }).join('') + '</div></div>');
@@ -2526,21 +2527,22 @@ function render(g) {
   sec('stats');   // チームの挑戦とカレンダーは「成績」のいちばん上（2026-12-11 「今日」タブを「やること」に作り変えたため）
   // 今日のニュース欄は 2026-12-11 に本人の指示で外した（Apps Script もニュースのタブを読まない）
 
-  // チームの挑戦
-  var t = g.team;
-  h.push('<div class="card"><h2>🤝 チームの挑戦 <small>全員が起床⭕の日を集める</small></h2>');
+  // チームの挑戦（2026-12-14：全員起床の日 → みんなの起床⭕の合計。誰か1人が起きれば必ず進む）
+  // 古いデータ（Apps Script がまだ前の版で wakes が無い）は、前の「全員達成の日」の表示のまま出す（checker 12/14 中4）
+  var t = g.team, oldT = t.wakes === undefined, tc = oldT ? t.days : t.wakes, un = oldT ? '日' : '回';
+  h.push('<div class="card"><h2>🤝 チームの挑戦 <small>' + (oldT ? '全員が起床⭕の日を集める' : '今月のみんなの起床⭕を集める') + '</small></h2>');
   if (t.target > 0) {
-    h.push('<div class="row"><div class="big">' + t.days + '<span class="muted"> / ' + t.target + '日</span></div>' +
-           '<div style="margin-left:auto" class="pill">' + (t.achieved ? '🎉 目標達成！' : 'あと ' + t.remaining + '日') + '</div></div>' +
-           '<div class="bar" style="margin-top:10px"><i style="width:' + pct(t.days, t.target) + '%"></i></div>');
+    h.push('<div class="row"><div class="big">' + tc + '<span class="muted"> / ' + t.target + un + '</span></div>' +
+           '<div style="margin-left:auto" class="pill">' + (t.achieved ? '🎉 目標達成！' : 'あと ' + t.remaining + un) + '</div></div>' +
+           '<div class="bar" style="margin-top:10px"><i style="width:' + pct(tc, t.target) + '%"></i></div>');
   } else {
-    h.push('<div class="row"><div class="big">' + t.days + '<span class="muted"> 日</span></div><div class="muted" style="margin-left:auto">目標はまだ未設定</div></div>');
+    h.push('<div class="row"><div class="big">' + tc + '<span class="muted"> ' + un + '</span></div><div class="muted" style="margin-left:auto">目標はまだ未設定</div></div>');
   }
-  h.push('<div class="stats"><div class="stat"><b>' + t.streak + '</b><span>チーム連続</span></div>' +
+  h.push('<div class="stats"><div class="stat"><b>' + (oldT ? t.streak : t.morning === null ? '―' : t.morning + '人') + '</b><span>' + (oldT ? 'チーム連続' : '今朝の起床⭕') + '</span></div>' +
          '<div class="stat"><b>' + t.nightsLeft + '</b><span>残りの夜</span></div>' +
          '<div class="stat"><b>' + g.memberCount + '</b><span>メンバー</span></div></div>');
-  if (t.target > 0 && !t.achieved && t.remaining > t.nightsLeft) {
-    h.push('<div class="muted" style="margin-top:8px">※ 残りの夜より必要な日数が多いので、今月の目標には届きません</div>');
+  if (t.target > 0 && !t.achieved && t.possible !== undefined && t.remaining > t.possible) {
+    h.push('<div class="muted" style="margin-top:8px">※ 残りの朝に全員が起きても足りないので、今月の目標には届きません</div>');
   }
   if (t.reward) h.push('<div class="reward">🎁 達成のご褒美：' + esc(t.reward) + '</div>');
   // スタンプカード
@@ -2633,7 +2635,8 @@ function render(g) {
          '点呼は「おやすみ」より先に出す（後から出した目標は登録されず、その夜は⭕にならない）<br>' +
          '自分の行のかっこに実際の時刻を書くと、ボットが見た時刻より優先される（例：' + exName + '24:00(23:50)  6:00(6:05)）<br>' +
          '日付は「夜の日付」。朝4時より前の投稿は前の夜の分、4時〜正午の最初の投稿が起床の報告<br>' +
-         'メンバーが増えたり名前を登録し直したりすると、過去の全員達成も数え直されます<br><br>' +
+         'メンバーが増えたり名前を登録し直したりすると、過去の全員達成も数え直されます<br>' +
+         '🤝 チームの挑戦：今月のみんなの起床⭕の合計（誰の⭕でも1回）。毎月リセット。目標の数は人数に合わせて増える<br><br>' +
          '<b>🎖️ 旅人ランク（E〜S）</b><br>' +
          '3人ともE級から。毎月1日に、先月の起床率で判定：S 90%・A 75%・B 60%・C 45%・D 30%以上<br>' +
          '上がるのは何段でも一気に、下がるのは1か月に1段まで。朝が7回に満たない月は判定しない<br>' +
@@ -2655,7 +2658,7 @@ function render(g) {
          '<b>📊 能力値</b><br>' +
          '成績タブの自分の行に出る。🌅早起き＝起床⭕の数／🌙夜の守り＝おやすみ（就寝⭕）の数／🔥継続＝起床⭕の連続／🤝絆＝全員が起床⭕だった朝。「今週」は結果が出ている直近7夜で増えた分。記録から数えるだけで、ポイント・レベルには影響しない<br><br>' +
          '<b>📜 冒険書の断章</b><br>' +
-         'みんなの起床⭕の合計（誰の⭕でも1つ）が増え、章の舞台の町に誰かが着くと、冒険書の断章が1章ずつ開く（全9章。必要な合計は人数に合わせて増えるので、仲間が増えると開いていた章がいったん閉じることがある）。開いたら次にアプリを開いたとき通知で1章ずつ出て、上の「📜 物語」からいつでも読み返せる。ポイント・アイテムは付かない<br><br>' +
+         'これまでのみんなの起床⭕の合計（誰の⭕でも1つ。月をまたいでも続く）が増え、章の舞台の町に誰かが着くと、冒険書の断章が1章ずつ開く（全9章。必要な合計は人数に合わせて増えるので、仲間が増えると開いていた章がいったん閉じることがある）。開いたら次にアプリを開いたとき通知で1章ずつ出て、上の「📜 物語」からいつでも読み返せる。ポイント・アイテムは付かない<br><br>' +
          '<b>🗝️ 隠しクエスト</b><br>' +
          'ふだんの行いで、ひそかに開くクエストが5つある。条件は開くまでひみつ。開いたら次にアプリを開いたとき通知で知らせ、成績タブの自分の行で見返せる。ポイント・アイテムは付かない。記録が直されると、開いたものが変わることがある</div></details></div>');
   h.push('</section>');
@@ -2847,7 +2850,7 @@ function tutorialCards() {
       b: '寝る前に、長老ムギのうわさを聞いて<b>行き先（🌲森か🏖️浜辺）</b>を「📋 やること」で選ぶ。相棒がいれば相棒が、いなければ勇者がひとりで出かける。<br>次の朝、<b>起床<span class="ok">⭕</span></b>なら帰ってきて、何かを見つけてくる。起床⭕の夜を3回重ねると、話の結末に……（寝坊した夜は進まないだけ）。' +
          '<div class="tip">💡 同じ夜に同じ場所へ行っても、3人の発見は別々。「そっち何出た？」と聞いてみよう。仲間の発見は、自分が起きると見える。</div>' },
     { i: '🤝', t: '仲間と進む',
-      b: '<b>全員が起床<span class="ok">⭕</span>の朝</b>は、光が強くなる。<br>・全員に＋' + R.bonus + '点<br>・光に誘われて、レアがもう1匹来ることも<br>・<b>チームの挑戦</b>が1日すすむ' +
+      b: '<b>全員が起床<span class="ok">⭕</span>の朝</b>は、光が強くなる。<br>・全員に＋' + R.bonus + '点<br>・光に誘われて、レアがもう1匹来ることも<br><br>誰かが起床<span class="ok">⭕</span>するたびに、<b>チームの挑戦</b>（今月のみんなの合計）が1回すすむ' +
          '<div class="tip">💡 自分が起きるだけでなく、仲間を起こすのも作戦のうち。</div>' }
   ];
 }
@@ -3061,7 +3064,7 @@ else checkUpdate(boot);
 // version.txt を保存なしで読み、印がちがえば ?v=新しい印 を付けたURLで開き直す（URLが変わるので新しいページが届く）。
 // 記録の読み込みやログインボーナスは、この確認のあと（最大2.5秒待つ）に始める：途中で開き直して受け取りの知らせが消えないように。
 // 同じ印へは1回しか開き直さない（届かなかったときに開き直しをくり返さないため）。見本・Apps Script 版では何もしない。
-var BUILD_ID = 'df5303a451d4', UPD_LS = 'asakatsu-upd';
+var BUILD_ID = '9ca53140eb2a', UPD_LS = 'asakatsu-upd';
 function updUrl(v, loc) {
   var q = String(loc.search || '').replace(/^\?/, '').split('&').filter(function (x) { return x && !/^v=/.test(x); });
   q.push('v=' + v);
